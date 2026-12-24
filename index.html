@@ -30,6 +30,12 @@ button,input,select{font:inherit;min-height:44px}
 .hero{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;padding:4px 2px 0}
 .hero h1{margin:0;font-size:1.45rem;line-height:1.3;letter-spacing:.04em;color:var(--green)}
 .hero .subtitle{margin:0;font-size:.9rem;font-weight:700;color:var(--sky);letter-spacing:.22em}
+.share-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+#shareFriendsBtn{flex:1 1 260px;min-height:52px;border:2px solid var(--sky);border-radius:12px;background:var(--sky);color:#fff;font-weight:800;font-size:1.02rem;cursor:pointer;padding:12px 16px}
+#shareFriendsBtn:active{opacity:.85}
+@media (prefers-color-scheme:dark){#shareFriendsBtn{color:#0d1a10}}
+#shareMsg{flex:1 1 180px;font-size:.9rem;font-weight:700;color:var(--green);line-height:1.45}
+.share-link{margin:6px 2px 0;font-size:.82rem;color:var(--muted);word-break:break-all;line-height:1.5}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:10px;box-shadow:var(--shadow)}
 .panel h2{margin:0 0 10px;font-size:1.05rem}
 .query-panel{padding:16px}
@@ -251,6 +257,12 @@ footer a{color:var(--green)}
     <p class="subtitle">球場天氣查詢</p>
   </header>
 
+  <div class="share-row">
+    <button type="button" id="shareFriendsBtn">分享給朋友（複製連結）</button>
+    <span id="shareMsg" aria-live="polite"></span>
+  </div>
+  <p class="share-link">傳 LINE 請用這個連結：https://oscar725tw.github.io/golf-weather/?openExternalBrowser=1</p>
+
   <section class="panel query-panel" aria-label="查詢步驟">
     <div class="step-head">
       <span class="step-num" aria-hidden="true">1</span>
@@ -372,6 +384,7 @@ footer a{color:var(--green)}
   <details class="panel info" aria-label="說明">
     <summary>說明</summary>
     <p class="note">
+      <b>分享給朋友</b>：傳 LINE 請用上方「分享給朋友（複製連結）」複製的網站連結（https://oscar725tw.github.io/golf-weather/?openExternalBrowser=1），不要用 Muse App 選單裡的「分享連結」——那是舊的 muse.ai 連結，別人打開查不到天氣。<br>
       開頁預設明天 07:30＋使用定位並自動查詢（定位未授權或失敗時改用台北市地區排名；在 LINE、Facebook、Instagram 等 App 內建瀏覽器開啟時定位常被擋、也不跳授權詢問，畫面會提示改用手機瀏覽器開啟）；步驟 1 先選開球日期時間（四種查詢共用；日期點選開月曆，今天至 14 天後可選，過去與超過預報上限的日期灰階不可選），步驟 2 選擇查詢方式：地區排名（選台灣出發地，用內建清單）、使用定位（在台灣用內建清單、在國外自動掃描）、直接輸入名稱（查特定球場，如大溪，支援內建 63 座模糊搜尋與自動完成，不需出發地、不做車程排名）、國外地點（輸入國外地名，掃描當地周邊 OpenStreetMap 球場）。排名結果比較車程約一小時內各球場在 18 洞（約 4.5 小時）期間的天氣，四個氣象模型並列，可在排序列切換「適打排名」或「距離遠近」；結果先列球場名稱，點選後展開適打資訊與擊球金額。座標送出前模糊化約 1 公里；開球日期時間以球場當地時間計，評估時段為開球後 4.5 小時（18 洞）。天氣只抓開球當天資料，同日改開球時間直接用快取重算；免費氣象服務忙碌／限流時會自動重試，畫面顯示「自動重試中」時請稍候，不要連續按查詢。<br>
       <b>適打分數 0–100（扣分制）</b>：降雨機率與雨量扣分最重，其次風速，再來體感溫度過高／過低；任一模型出現雷暴（weather code ≥ 95）該小時分數設上限。逐小時計分，整段偏重最差的一小時；排序用「保守分數」＝分數再扣模型分歧懲罰，模型越不一致排名越保守。排名結果是從所選出發地／定位／國外地點出發、車程約一小時左右的球場（台灣內建清單或國外地點），依排序列所選「適打排名」或「距離遠近」排列；主畫面結果上方顯示開球時段與天氣資料時間；改開球日期時間後，四種查詢都會自動依新時間重查（定位/國外地點需已定位或已選地點、直接輸入名稱需已查過一座球場），換出發地、選國外地點或定位完成也會自動依步驟 1 時間查詢。<br>
       <b>適打圖示（四等）</b>：列表右邊的 Q 版圖示依保守適打分數分四等，圖示下方顯示等級與分數——80 分以上太陽笑臉「非常適合」、60–79 分綠笑臉「適合」、40–59 分雲平臉「勉強」、40 分以下雨雲哭臉「不適合」。列表球場名下方另有一行白話結論加一句原因（如「適合打・午後可能下雨」），展開後分數旁也顯示同一句。「直接輸入名稱」查到的球場也用同一圖示。直接輸入名稱不需出發地，輸入球場名稱直接查該球場（台灣內建 63 座），開球時間共用步驟 1 的時間。<br>
@@ -390,6 +403,29 @@ footer a{color:var(--green)}
 </div>
 <script>
 "use strict";
+(function(){
+  var SHARE_URL="https://oscar725tw.github.io/golf-weather/?openExternalBrowser=1";
+  var btn=document.getElementById("shareFriendsBtn");
+  var msg=document.getElementById("shareMsg");
+  if(!btn) return;
+  function done(){ msg.textContent="已複製，貼到 LINE 傳給朋友即可。"; }
+  function fallback(){
+    var ta=document.createElement("textarea");
+    ta.value=SHARE_URL; ta.setAttribute("readonly","");
+    ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.select();
+    var ok=false;
+    try{ ok=document.execCommand("copy"); }catch(e){}
+    document.body.removeChild(ta);
+    if(ok) done();
+    else msg.textContent="複製失敗，請長按上方連結手動複製。";
+  }
+  btn.addEventListener("click",function(){
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(SHARE_URL).then(done,fallback);
+    } else fallback();
+  });
+})();
 var TW_COURSES = [{"n": "南峰高爾夫球場", "c": "南投縣", "lat": 23.9457, "lon": 120.64673}, {"n": "松柏嶺高爾夫球場", "c": "南投縣", "lat": 23.81763, "lon": 120.6609}, {"n": "台中國際高爾夫球場", "c": "台中市", "lat": 24.16395, "lon": 120.76073, "w": "http://www.ticcgolf.com.tw/"}, {"n": "空軍清泉崗高爾夫球場", "c": "台中市", "lat": 24.28729, "lon": 120.62382}, {"n": "豐原高爾夫俱樂部球場", "c": "台中市", "lat": 24.26685, "lon": 120.7622, "w": "http://www.fongyuan-golf.com.tw/Untitled-money%20-%20115.1.1.htm"}, {"n": "霧峰高爾夫球場", "c": "台中市", "lat": 24.03607, "lon": 120.74086, "w": "https://wufonggolf.com.tw/News/LatestNewsDetail/TW/35/91"}, {"n": "鴻禧太平高爾夫球場", "c": "台中市", "lat": 24.13103, "lon": 120.7581}, {"n": "嘉光高爾夫球場", "c": "嘉義縣", "lat": 23.39862, "lon": 120.49723}, {"n": "東洋棕梠湖高爾夫球場", "c": "嘉義縣", "lat": 23.46469, "lon": 120.53732}, {"n": "礁溪高爾夫球場", "c": "宜蘭縣", "lat": 24.82467, "lon": 121.74012}, {"n": "山湖觀高爾夫球場", "c": "屏東縣", "lat": 22.73311, "lon": 120.63413}, {"n": "台豐高爾夫球場", "c": "彰化縣", "lat": 23.99384, "lon": 120.59337, "w": "https://www.taifonggolf.com.tw/pricing/"}, {"n": "大衛營高爾夫俱樂部", "c": "彰化縣", "lat": 23.97051, "lon": 120.54291}, {"n": "彰化高爾夫彰化球場", "c": "彰化縣", "lat": 24.05411, "lon": 120.55608, "w": "https://www.chgccgolf.com.tw/service.php#02"}, {"n": "三鶯高爾夫俱樂部", "c": "新北市", "lat": 24.93249, "lon": 121.39606}, {"n": "八里國際高爾夫球場", "c": "新北市", "lat": 25.11578, "lon": 121.32348, "w": "https://8li.tw/rates/"}, {"n": "北投國華高爾夫俱樂部球場", "c": "新北市", "lat": 25.1536, "lon": 121.47988, "w": "https://khgolf.net/green-fee/"}, {"n": "大屯高爾夫球場", "c": "新北市", "lat": 25.18899, "lon": 121.45768}, {"n": "幸福高爾夫球場", "c": "新北市", "lat": 25.10813, "lon": 121.30257, "w": "https://hsingfu-golf.com.tw/"}, {"n": "揮皇高爾夫球場", "c": "新北市", "lat": 25.14951, "lon": 121.46951, "w": "https://twhh-golf.com/"}, {"n": "東華高爾夫球場", "c": "新北市", "lat": 25.10752, "lon": 121.29211, "w": "https://donghuaelitegolf.com/"}, {"n": "林口高爾夫球場", "c": "新北市", "lat": 25.10732, "lon": 121.38779, "w": "https://www.linkougolf.com.tw/linkou-golf-course.html"}, {"n": "濱海高爾夫球場", "c": "新北市", "lat": 25.28718, "lon": 121.57497}, {"n": "美麗華高爾夫球場", "c": "新北市", "lat": 25.0995, "lon": 121.31399}, {"n": "翡翠高爾夫球場", "c": "新北市", "lat": 25.18123, "lon": 121.66939}, {"n": "臺灣高爾夫俱樂部球場", "c": "新北市", "lat": 25.18144, "lon": 121.43162, "w": "https://www.tgccgolf.com/"}, {"n": "黃金海岸高爾夫球場", "c": "新北市", "lat": 25.279, "lon": 121.60114, "w": "http://www.goldcoastgolf.tw/"}, {"n": "再興高爾夫球場", "c": "新竹縣", "lat": 24.87993, "lon": 121.09156, "w": "https://www.the-club.com.tw/tw/index.php", "cam": "http://114.32.99.242/ipcam/jpeg", "wx": "https://www.weatherlink.com/embeddablePage/show/b95ddb8f52544171ba5719f2be4d48b8/fullscreen"}, {"n": "寶山高爾夫球場", "c": "新竹縣", "lat": 24.732, "lon": 120.97331, "w": "https://www.pao-shan.com.tw/fee/43aa/"}, {"n": "山溪地高爾夫俱樂部", "c": "新竹縣", "lat": 24.76423, "lon": 121.21322, "w": "http://www.suncitygolf.com.tw/"}, {"n": "新竹高爾夫俱樂部球場", "c": "新竹縣", "lat": 24.87826, "lon": 120.97905, "w": "https://www.hgcc.com.tw/home"}, {"n": "旭陽高爾夫俱樂部", "c": "新竹縣", "lat": 24.74318, "lon": 121.18035, "w": "http://www.svgolfclub.tw/main/"}, {"n": "東方日星高爾夫球場", "c": "新竹縣", "lat": 24.71216, "lon": 120.94344, "w": "https://www.gb-golf.com.tw"}, {"n": "立益關西高爾夫球場", "c": "新竹縣", "lat": 24.7814, "lon": 121.19616, "w": "http://www.lilygolf.com.tw"}, {"n": "老爺關西高爾夫球場", "c": "新竹縣", "lat": 24.7481, "lon": 121.19265, "w": "https://www.royalkuanhsi.com/about/price/"}, {"n": "長安高爾夫球場", "c": "新竹縣", "lat": 24.87664, "lon": 121.10993}, {"n": "台北高爾夫俱樂部球場", "c": "桃園市", "lat": 25.06527, "lon": 121.32429, "w": "http://www.taipeigolf.com.tw/"}, {"n": "大溪高爾夫球場", "c": "桃園市", "lat": 24.87993, "lon": 121.32699, "w": "http://www.tasheegolf.com.tw", "camNote": "官網有即時影像入口"}, {"n": "揚昇高爾夫球場", "c": "桃園市", "lat": 24.88154, "lon": 121.15704, "w": "https://www.sunrise-golf.com.tw/"}, {"n": "東方高爾夫球場", "c": "桃園市", "lat": 25.00858, "lon": 121.36182, "w": "http://www.orientgolf.tw"}, {"n": "桃園高爾夫球場", "c": "桃園市", "lat": 24.86606, "lon": 121.24294, "w": "http://www.tygc.com.tw/"}, {"n": "楊梅高爾夫球場", "c": "桃園市", "lat": 24.88485, "lon": 121.12497}, {"n": "永漢高爾夫球場", "c": "桃園市", "lat": 25.09635, "lon": 121.28496, "w": "https://www.qgolf.com.tw/"}, {"n": "第一高爾夫球場", "c": "桃園市", "lat": 25.07291, "lon": 121.33426}, {"n": "統帥高爾夫球場", "c": "桃園市", "lat": 25.06803, "lon": 121.30902}, {"n": "藍鷹高爾夫球場", "c": "桃園市", "lat": 24.83856, "lon": 121.1688}, {"n": "長庚高爾夫俱樂部球場", "c": "桃園市", "lat": 25.02451, "lon": 121.37867, "w": "http://www.cggc.com.tw/"}, {"n": "龍潭高爾夫球場（明台）", "c": "桃園市", "lat": 24.83749, "lon": 121.22153, "w": "https://www.lungtangolf.com.tw/index.html"}, {"n": "東湖高爾夫球場", "c": "臺北市", "lat": 25.0785, "lon": 121.61962}, {"n": "南一高爾夫鄉村俱樂部", "c": "臺南市", "lat": 22.91653, "lon": 120.32955, "w": "https://www.nanyigolf.com.tw/"}, {"n": "南寶高爾夫球場", "c": "臺南市", "lat": 23.15241, "lon": 120.3705}, {"n": "台南高爾夫球場", "c": "臺南市", "lat": 23.03425, "lon": 120.34032}, {"n": "嘉南高爾夫球場", "c": "臺南市", "lat": 23.17112, "lon": 120.37194, "w": "https://www.chianangolf.com.tw/p/blog-page_19.html"}, {"n": "府城高爾夫球場", "c": "臺南市", "lat": 22.99556, "lon": 120.24676}, {"n": "斑芝花高爾夫俱樂部", "c": "臺南市", "lat": 23.29083, "lon": 120.44592, "w": "http://www.bgcc.com.tw/"}, {"n": "花蓮高爾夫球場", "c": "花蓮縣", "lat": 24.00267, "lon": 121.62615, "w": "http://hlgolf.com.tw/index.aspx"}, {"n": "全國高爾夫花園球場", "c": "苗栗縣", "lat": 24.39445, "lon": 120.7179, "w": "https://www.ngcc.com.tw/cras-accumsan-nulla-nec-lacus-ultricies-placerat/"}, {"n": "皇家高爾夫球場", "c": "苗栗縣", "lat": 24.59691, "lon": 120.92758}, {"n": "信誼高爾夫球場", "c": "高雄市", "lat": 22.76412, "lon": 120.42359, "w": "https://hsinyigolf.com.tw/"}, {"n": "大崗山高爾夫球場", "c": "高雄市", "lat": 22.89286, "lon": 120.36905, "w": "https://www.tksg.com.tw/about/37"}, {"n": "大衛營高爾夫球場", "c": "高雄市", "lat": 22.97278, "lon": 120.51691}, {"n": "海軍左營高爾夫球場", "c": "高雄市", "lat": 22.69435, "lon": 120.28157}, {"n": "觀音山球場", "c": "高雄市", "lat": 22.73498, "lon": 120.40378}];
 /* 擊球費：一般來賓價 [平日,假日]。悅來高爾夫球場收費表與球場官網價目比對後只顯示一個，
    以公告資料最新者為主（d=採用來源之公告/修正日期，s=採用來源，預設悅來）；
