@@ -1,0 +1,1852 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>老天爺說了算｜球場天氣查詢</title>
+<style>
+:root{
+  --bg:#e3f1fb; --panel:#ffffff; --panel2:#eef7fd; --ink:#17352b; --muted:#4a6558;
+  --line:#c4dfee; --green:#177245; --green2:#2e9e5b; --fairway:#d9f2d9;
+  --sky:#1f7fc1; --sun:#ffcf3f; --sun-ink:#5a3d00;
+  --amber:#9a5b00; --amber-bg:#ffefc4; --red:#c9331f; --red-bg:#ffe4dc;
+  --chip:#e2f0fa; --shadow:0 2px 10px rgba(23,80,110,.12);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f242e; --panel:#17323e; --panel2:#1e3f4d; --ink:#f2f7ee; --muted:#b5c9bd;
+    --line:#2c4f5e; --green:#5fd68f; --green2:#7fe0a5; --fairway:#1d4034;
+    --sky:#6fc3f2; --sun:#ffcf3f; --sun-ink:#5a3d00;
+    --amber:#ffc95e; --amber-bg:#4a3812; --red:#ffa08f; --red-bg:#4a241e;
+    --chip:#21414f; --shadow:0 2px 10px rgba(0,0,0,.4); }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+button,input,select{font:inherit;min-height:44px}
+.wrap{max-width:1060px;margin:0 auto;padding:10px 14px 40px}
+.hero{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;padding:4px 2px 0}
+.hero h1{margin:0;font-size:1.45rem;line-height:1.3;letter-spacing:.04em;color:var(--green)}
+.hero .subtitle{margin:0;font-size:.9rem;font-weight:700;color:var(--sky);letter-spacing:.22em}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:10px;box-shadow:var(--shadow)}
+.panel h2{margin:0 0 10px;font-size:1.05rem}
+.query-panel{padding:16px}
+.qrow{display:flex;gap:8px;align-items:stretch}
+.qrow+.qrow{margin-top:8px}
+.step-head{display:flex;align-items:center;gap:10px}
+.step-head.step2{margin-top:18px}
+.step-num{flex:0 0 auto;width:28px;height:28px;border-radius:50%;background:var(--sun);color:var(--sun-ink);
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.95rem}
+@media (prefers-color-scheme:dark){.step-num{color:#0d1a10}}
+.step-head h2{margin:0;font-size:1.08rem;white-space:nowrap}
+.tee-row{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:10px;margin-top:12px;align-items:end}
+.tee-field{min-width:0}
+.tee-field label{display:block;font-size:.83rem;color:var(--muted);font-weight:700;margin:0 2px 5px}
+#teeDateBtn{width:100%;display:flex;align-items:center;gap:6px;text-align:left;cursor:pointer;
+  padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);
+  color:var(--ink);font-size:1rem;font-weight:700;min-height:48px;white-space:nowrap}
+#teeDateBtn svg{flex:0 0 auto;color:var(--green)}
+#teeDateBtn .cal-chev{margin-left:auto;color:var(--muted);font-size:.9rem;transition:transform .15s}
+#teeDateBtn[aria-expanded=true]{border-color:var(--green2);box-shadow:0 0 0 2px var(--fairway)}
+#teeDateBtn[aria-expanded=true] .cal-chev{transform:rotate(180deg)}
+#teeDateText{min-width:0;overflow:hidden;text-overflow:ellipsis}
+#teeTimeInput{width:100%;min-width:0;font-size:1.05rem;font-weight:600;min-height:48px}
+#teeNote{display:inline-block;margin:8px 2px 0;background:var(--amber-bg);color:var(--amber);
+  font-weight:700;font-size:.86rem;line-height:1.45;padding:3px 12px;border-radius:999px}
+#teeNote[hidden]{display:none}
+.calendar{margin-top:10px;border:1px solid var(--line);border-radius:14px;background:var(--panel2);padding:10px}
+.cal-head{display:flex;align-items:center;gap:6px}
+.cal-title{flex:1;text-align:center;font-weight:800;font-size:1.08rem}
+.cal-nav{flex:0 0 auto;width:44px;height:44px;border:1px solid var(--line);border-radius:10px;
+  background:var(--panel);color:var(--ink);cursor:pointer;font-size:1.25rem;line-height:1}
+.cal-nav:hover{border-color:var(--green2);color:var(--green)}
+.cal-week,.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-week{margin-top:8px}
+.cal-week span{text-align:center;font-size:.83rem;font-weight:700;color:var(--muted);padding:4px 0}
+.cal-grid{margin-top:2px}
+.cal-day{position:relative;min-height:48px;border:1px solid transparent;border-radius:10px;
+  background:var(--panel);color:var(--ink);cursor:pointer;font-size:1rem;font-weight:600;padding:4px 0 10px}
+.cal-day:hover:not(:disabled){border-color:var(--green2)}
+.cal-day.is-today{border-color:var(--green2);box-shadow:inset 0 0 0 1px var(--green2)}
+.cal-day.is-today::after{content:"";position:absolute;left:50%;bottom:5px;width:6px;height:6px;
+  border-radius:50%;background:var(--green2);transform:translateX(-50%)}
+.cal-day.is-selected{background:var(--green);color:#fff;border-color:var(--green)}
+@media (prefers-color-scheme:dark){.cal-day.is-selected{color:#0d1a10}}
+.cal-day.is-selected.is-today::after{background:currentColor}
+.cal-day:disabled{background:transparent;color:var(--muted);opacity:.38;cursor:not-allowed;
+  font-weight:400;text-decoration:line-through;text-decoration-thickness:1px}
+.cal-blank{min-height:48px}
+.cal-legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;padding-top:8px;
+  border-top:1px solid var(--line);font-size:.83rem;color:var(--muted)}
+.cal-legend .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green2);
+  margin-right:5px;vertical-align:1px}
+.cal-legend .sw{display:inline-block;width:13px;height:13px;border-radius:4px;background:var(--green);
+  margin-right:5px;vertical-align:-2px}
+.cal-legend .grey{opacity:.55;text-decoration:line-through}
+@media(max-width:560px){
+  .step-head h2{font-size:1.02rem}
+  .tee-row{grid-template-columns:minmax(0,1fr);gap:10px}
+  .tee-field{display:flex;align-items:center;gap:10px}
+  .tee-field label{flex:0 0 auto;margin:0;font-size:.92rem}
+  .tee-field #teeDateBtn,.tee-field #teeTimeInput{flex:1 1 auto;min-width:0;width:auto}
+}
+.method-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+@media(min-width:760px){.method-grid{grid-template-columns:repeat(4,1fr)}}
+.method-btn{background:var(--panel2);border:1px solid var(--line);border-radius:12px;color:var(--muted);
+  font-weight:700;cursor:pointer;padding:12px 6px;min-height:52px}
+.method-btn[aria-pressed=true]{background:var(--green);color:#fff;border-color:var(--green)}
+@media (prefers-color-scheme:dark){.method-btn[aria-pressed=true]{color:#0d1a10}}
+.method-panel{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.method-panel .note{margin:0 2px 10px}
+.origin-line{display:flex;align-items:baseline;gap:10px;margin:2px 2px 0}
+.origin-line .olabel{font-size:.85rem;color:var(--muted);flex:0 0 auto}
+.origin-line b{font-size:1.08rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.method-panel .row{margin-top:10px}
+.qrow #courseInput{flex:1 1 0;min-width:0}
+.qrow #courseClear{flex:0 0 auto;padding:10px 14px}
+#courseMatches{margin-top:8px;display:grid;gap:6px}
+#courseMatches button{text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:10px;
+  padding:10px 12px;color:var(--ink);cursor:pointer;min-height:44px}
+#singleMsg{margin:8px 2px 0}
+#singleResult .card{margin-top:12px}
+.sort-row{display:flex;gap:8px;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.sort-label{flex:0 0 auto;font-weight:700}
+.sort-row .seg{flex:1 1 0;min-width:0}
+.sort-row .seg button{white-space:nowrap;padding:8px 4px}
+.sort-row #queryBtn{flex:0 0 auto;padding:10px 22px}
+.sort-row.name-only .sort-label,.sort-row.name-only .seg{display:none}
+.sort-row.name-only #queryBtn{flex:1 1 auto}
+@media(max-width:430px){
+  .qrow{gap:6px}
+  .method-btn{font-size:.95rem;padding:12px 2px}
+  .sort-row{gap:6px}
+  .sort-row .seg button{font-size:.9rem}
+  .sort-row #queryBtn{padding:10px 14px}
+  .qrow input{padding:10px 6px}
+}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>*{flex:1 1 auto;min-width:0}
+.row .btn{white-space:nowrap}
+input[type=text],input[type=time],input[type=number],select{
+  width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;
+  background:var(--panel2);color:var(--ink)}
+.btn{border:0;border-radius:10px;padding:10px 16px;cursor:pointer;font-weight:600}
+.btn-primary{background:var(--green);color:#fff;flex:2 1 160px;font-size:1.05rem}
+@media (prefers-color-scheme:dark){.btn-primary{color:#0d1a10}}
+.btn-ghost{background:var(--chip);color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.55;cursor:wait}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;
+  padding:6px 14px;min-height:38px;cursor:pointer;font-size:.9rem}
+.chip[aria-pressed=true]{background:var(--green);color:#fff;border-color:var(--green)}
+@media (prefers-color-scheme:dark){.chip[aria-pressed=true]{color:#0d1a10}}
+.seg{display:flex;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px}
+.seg button{flex:1;border:0;background:transparent;color:var(--muted);border-radius:9px;padding:9px 6px;cursor:pointer;font-weight:600;min-height:44px}
+.seg button[aria-pressed=true]{background:var(--green);color:#fff}
+@media (prefers-color-scheme:dark){.seg button[aria-pressed=true]{color:#0d1a10}}
+.note{font-size:.85rem;color:var(--muted);line-height:1.55}
+.geo-results{margin-top:8px;display:grid;gap:6px}
+.geo-results button{text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:10px;
+  padding:10px 12px;color:var(--ink);cursor:pointer;min-height:44px}
+.status{margin:14px 2px 0;font-size:.95rem;color:var(--muted);line-height:1.6}
+.warn{display:inline-block;background:var(--amber-bg);color:var(--amber);font-weight:700;
+  font-size:.86rem;line-height:1.45;padding:2px 10px;border-radius:999px;vertical-align:1px}
+.grid{display:grid;grid-template-columns:1fr;gap:10px;margin-top:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+.card.top{border:2px solid var(--green2)}
+.course-row{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:transparent;
+  border:0;color:var(--ink);padding:14px 16px;cursor:pointer;min-height:60px}
+.course-row .nm{font-weight:700;font-size:1.05rem;line-height:1.35}
+.course-row .meta{color:var(--muted);font-size:.87rem;margin-top:2px}
+.course-row .main{flex:1 1 auto;min-width:0}
+.course-row .chev{flex:0 0 auto;color:var(--muted);font-size:1.1rem;transition:transform .15s}
+.course-row[aria-expanded=true] .chev{transform:rotate(90deg)}
+.fit{flex:0 0 auto;width:66px;text-align:center}
+.fit svg{width:44px;height:44px;display:block;margin:0 auto}
+.fit .flabel{display:block;margin-top:1px;font-size:.8rem;font-weight:700;line-height:1.25;white-space:nowrap}
+.fit-best .flabel{color:var(--green)}
+.fit-good .flabel{color:var(--green2)}
+.fit-mid .flabel{color:var(--amber)}
+.fit-bad .flabel{color:var(--red)}
+.score .fit{width:auto}
+.score .fit svg{width:56px;height:56px}
+.score .fit .flabel{font-size:.92rem}
+.course-detail{padding:2px 16px 16px;border-top:1px solid var(--line)}
+.fee{background:var(--fairway);border-radius:12px;padding:12px 14px;margin-top:12px}
+.fee h4{margin:0 0 8px;font-size:.98rem}
+.fee table{width:100%;border-collapse:collapse;font-size:.95rem}
+.fee th,.fee td{padding:5px 4px;text-align:right}
+.fee th:first-child,.fee td:first-child{text-align:left}
+.fee tr.today td{font-weight:800;color:var(--green)}
+.fee .fnote{font-size:.83rem;color:var(--muted);line-height:1.55;margin-top:8px}
+.fee-applied{font-size:1.05rem;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.fee-applied b{font-size:1.55rem;color:var(--green);line-height:1.1}
+.fee-tag{background:var(--green);color:#fff;border-radius:999px;padding:3px 12px;font-size:.85rem;font-weight:700}
+@media (prefers-color-scheme:dark){.fee-tag{color:#0d1a10}}
+.fee-tag.base{background:var(--chip);color:var(--ink)}
+.fee-when{color:var(--muted);font-size:.88rem;margin-top:4px}
+.fee .fnote a{color:var(--green)}
+.fee.none{background:var(--amber-bg)}
+details.info summary{font-weight:700;color:var(--ink);font-size:1rem;min-height:44px}
+.card-head{display:flex;gap:12px;align-items:flex-start}
+.rank{flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:var(--fairway);color:var(--green);
+  display:flex;align-items:center;justify-content:center;font-weight:700}
+.card h3{margin:0;font-size:1.08rem;line-height:1.35}
+.sub{color:var(--muted);font-size:.87rem;margin-top:2px;line-height:1.5}
+.score{margin-left:auto;text-align:center;flex:0 0 auto}
+.score b{font-size:1.9rem;line-height:1;display:block}
+.score span{font-size:.78rem;color:var(--muted)}
+.s-good{color:var(--green2)} .s-mid{color:var(--amber)} .s-bad{color:var(--red)}
+.verdict{margin:10px 0 0;font-weight:700;font-size:1.02rem}
+.plain{display:block;margin-top:3px;font-size:.92rem;font-weight:700;line-height:1.4}
+.plain-good{color:var(--green)} .plain-mid{color:var(--amber)} .plain-bad{color:var(--red)}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.tag{font-size:.8rem;border-radius:999px;padding:3px 10px;background:var(--chip);color:var(--ink)}
+.tag.edge{background:var(--amber-bg);color:var(--amber);font-weight:700}
+.tag.low{background:var(--red-bg);color:var(--red);font-weight:700}
+.tag.conf{color:#fff;font-weight:700;font-size:.85rem;padding:4px 12px}
+.tag.conf-hi{background:#1e8a46}
+.tag.conf-mid{background:#a86e00}
+.tag.conf-lo{background:#c9331f}
+.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}
+@media(min-width:760px){.metrics{grid-template-columns:repeat(4,1fr)}}
+.metric{background:var(--panel2);border-radius:10px;padding:8px 10px}
+.metric .k{font-size:.78rem;color:var(--muted)}
+.metric .v{font-weight:700;font-size:1.02rem;margin-top:1px}
+.metric .r{font-size:.8rem;color:var(--muted)}
+table.hours{width:100%;border-collapse:collapse;margin-top:12px;font-size:.86rem}
+table.hours th,table.hours td{padding:5px 4px;text-align:right;border-bottom:1px solid var(--line)}
+table.hours th:first-child,table.hours td:first-child{text-align:left}
+table.hours th{color:var(--muted);font-weight:600}
+.bar{height:8px;border-radius:99px;background:var(--panel2);overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;background:var(--green2);border-radius:99px}
+details{margin-top:10px}
+summary{cursor:pointer;color:var(--green);min-height:36px;display:flex;align-items:center;font-size:.92rem}
+.models{font-size:.88rem;line-height:1.7;color:var(--ink)}
+.models .none{color:var(--amber)}
+.links{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.links a{display:inline-flex;align-items:center;min-height:40px;padding:7px 14px;border-radius:10px;
+  text-decoration:none;font-weight:600;font-size:.92rem;border:1px solid var(--line);color:var(--green);background:var(--panel2)}
+.links a.cam{background:var(--chip);color:var(--ink)}
+.links a.nav{background:var(--green);color:#fff;border-color:transparent}
+@media (prefers-color-scheme:dark){.links a.nav{color:#0d1a10}}
+.links .nolink{font-size:.85rem;color:var(--muted);align-self:center}
+footer{margin-top:22px;font-size:.85rem;color:var(--muted);line-height:1.7}
+footer a{color:var(--green)}
+.spin{display:inline-block;width:16px;height:16px;border:3px solid var(--line);border-top-color:var(--green);
+  border-radius:50%;animation:sp 0.8s linear infinite;vertical-align:-3px;margin-right:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <h1>老天爺說了算</h1>
+    <p class="subtitle">球場天氣查詢</p>
+  </header>
+
+  <section class="panel query-panel" aria-label="查詢步驟">
+    <div class="step-head">
+      <span class="step-num" aria-hidden="true">1</span>
+      <h2>先選開球日期時間</h2>
+    </div>
+    <div class="tee-row">
+      <div class="tee-field date-field">
+        <label id="teeDateLabel">開球日期</label>
+        <button type="button" id="teeDateBtn" aria-labelledby="teeDateLabel teeDateText"
+          aria-haspopup="true" aria-expanded="false" aria-controls="teeCalendar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+          <span id="teeDateText"></span>
+          <span class="cal-chev" aria-hidden="true">▾</span>
+        </button>
+      </div>
+      <div class="tee-field time-field">
+        <label for="teeTimeInput">開球時間</label>
+        <input type="time" id="teeTimeInput" value="07:30" aria-label="開球時間">
+      </div>
+    </div>
+    <div class="calendar" id="teeCalendar" hidden>
+      <div class="cal-head">
+        <button type="button" class="cal-nav" id="calPrev" aria-label="上個月">‹</button>
+        <div class="cal-title" id="calTitle" aria-live="polite"></div>
+        <button type="button" class="cal-nav" id="calNext" aria-label="下個月">›</button>
+      </div>
+      <div class="cal-week" aria-hidden="true">
+        <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+      </div>
+      <div class="cal-grid" id="calGrid" role="group" aria-label="開球日期月曆"></div>
+      <div class="cal-legend">
+        <span><span class="dot"></span>今天</span>
+        <span><span class="sw"></span>已選日期</span>
+        <span><span class="grey">灰階日期</span>＝過去或超過預報上限，不可選</span>
+      </div>
+    </div>
+    <p class="note" id="teeNote" hidden></p>
+
+    <div class="step-head step2">
+      <span class="step-num" aria-hidden="true">2</span>
+      <h2>選擇查詢方式</h2>
+    </div>
+    <div class="method-grid" role="group" aria-label="查詢方式">
+      <button type="button" class="method-btn" id="methodRegion" aria-pressed="false">地區排名</button>
+      <button type="button" class="method-btn" id="methodLocate" aria-pressed="true">使用定位</button>
+      <button type="button" class="method-btn" id="methodName" aria-pressed="false">直接輸入名稱</button>
+      <button type="button" class="method-btn" id="methodForeign" aria-pressed="false">國外地點</button>
+    </div>
+
+    <div class="method-panel" id="panelRegion" hidden>
+      <div class="origin-line"><span class="olabel">出發地</span><b id="regionOriginName">台北市</b></div>
+      <div class="chips" id="presetChips" aria-label="常用出發地"></div>
+      <div class="row">
+        <input type="text" id="regionInput" aria-label="出發地地名" placeholder="或輸入台灣地名" autocomplete="off" style="flex:3 1 200px">
+        <button class="btn btn-ghost" id="regionSearchBtn" style="flex:1 1 90px">搜尋地名</button>
+      </div>
+      <div class="geo-results" id="regionGeoResults" aria-live="polite"></div>
+    </div>
+
+    <div class="method-panel" id="panelLocate">
+      <p class="note">開頁自動定位找附近球場（瀏覽器會先詢問授權）：在台灣用內建清單排名，在國外自動掃描周邊球場。座標送出前模糊化約 1 公里；定位失敗會改用台北市地區排名，可再改選出發地。</p>
+      <div class="row">
+        <button class="btn btn-ghost" id="locateBtn" style="flex:1 1 140px">使用定位</button>
+        <span class="note" id="locateState" style="flex:2 1 160px;align-self:center;margin:0">尚未定位</span>
+      </div>
+    </div>
+
+    <div class="method-panel" id="panelName" hidden>
+      <div class="qrow">
+        <input type="text" id="courseInput" list="courseList" aria-label="指定球場名稱" placeholder="輸入球場名稱，例：大溪" autocomplete="off">
+        <datalist id="courseList"></datalist>
+        <button type="button" class="btn btn-ghost" id="courseClear" hidden>清除</button>
+      </div>
+      <div id="courseMatches" aria-live="polite"></div>
+      <p class="note" id="singleMsg" aria-live="polite"></p>
+    </div>
+
+    <div class="method-panel" id="panelForeign" hidden>
+      <div class="qrow">
+        <input type="text" id="foreignInput" aria-label="國外地名" placeholder="輸入國外地名，例：清邁" autocomplete="off" style="flex:3 1 200px">
+        <button class="btn btn-ghost" id="foreignSearchBtn" style="flex:1 1 90px">搜尋地名</button>
+      </div>
+      <div class="chips" id="foreignChips" aria-label="常用國外地點">
+        <button type="button" class="chip" data-q="清邁">清邁</button>
+        <button type="button" class="chip" data-q="沖繩">沖繩</button>
+        <button type="button" class="chip" data-q="大阪">大阪</button>
+        <button type="button" class="chip" data-q="亞庇">亞庇</button>
+        <button type="button" class="chip" data-q="古晉">古晉</button>
+        <button type="button" class="chip" data-q="檳城">檳城</button>
+        <button type="button" class="chip" data-q="德島">德島</button>
+      </div>
+      <div class="geo-results" id="foreignGeoResults" aria-live="polite"></div>
+      <div class="origin-line" style="margin-top:10px"><span class="olabel">國外地點</span><b id="foreignOriginName">尚未選擇</b></div>
+    </div>
+
+    <div class="sort-row" id="sortRow">
+      <span class="sort-label">排序</span>
+      <div class="seg" role="group" aria-label="排序方式">
+        <button type="button" id="sortScore" aria-pressed="true">適打排名</button>
+        <button type="button" id="sortDrive" aria-pressed="false">距離遠近</button>
+      </div>
+      <button class="btn btn-primary" id="queryBtn" aria-label="查詢球場天氣">查詢</button>
+    </div>
+  </section>
+
+  <p class="status" id="status" aria-live="polite"></p>
+  <div id="singleResult"></div>
+  <main class="grid" id="results"></main>
+
+
+  <details class="panel info" aria-label="說明">
+    <summary>說明</summary>
+    <p class="note">
+      開頁預設明天 07:30＋使用定位並自動查詢（定位未授權或失敗時改用台北市地區排名）；步驟 1 先選開球日期時間（四種查詢共用；日期點選開月曆，今天至 14 天後可選，過去與超過預報上限的日期灰階不可選），步驟 2 選擇查詢方式：地區排名（選台灣出發地，用內建清單）、使用定位（在台灣用內建清單、在國外自動掃描）、直接輸入名稱（查特定球場，如大溪，支援內建 63 座模糊搜尋與自動完成，不需出發地、不做車程排名）、國外地點（輸入國外地名，掃描當地周邊 OpenStreetMap 球場）。排名結果比較車程約一小時內各球場在 18 洞（約 4.5 小時）期間的天氣，四個氣象模型並列，可在排序列切換「適打排名」或「距離遠近」；結果先列球場名稱，點選後展開適打資訊與擊球金額。座標送出前模糊化約 1 公里；開球日期時間以球場當地時間計，評估時段為開球後 4.5 小時（18 洞）。天氣只抓開球當天資料，同日改開球時間直接用快取重算；免費氣象服務忙碌／限流時會自動重試，畫面顯示「自動重試中」時請稍候，不要連續按查詢。<br>
+      <b>適打分數 0–100（扣分制）</b>：降雨機率與雨量扣分最重，其次風速，再來體感溫度過高／過低；任一模型出現雷暴（weather code ≥ 95）該小時分數設上限。逐小時計分，整段偏重最差的一小時；排序用「保守分數」＝分數再扣模型分歧懲罰，模型越不一致排名越保守。排名結果是從所選出發地／定位／國外地點出發、車程約一小時左右的球場（台灣內建清單或國外地點），依排序列所選「適打排名」或「距離遠近」排列；主畫面結果上方顯示開球時段與天氣資料時間；改開球日期時間後，四種查詢都會自動依新時間重查（定位/國外地點需已定位或已選地點、直接輸入名稱需已查過一座球場），換出發地、選國外地點或定位完成也會自動依步驟 1 時間查詢。<br>
+      <b>適打圖示（四等）</b>：列表右邊的 Q 版圖示依保守適打分數分四等，圖示下方顯示等級與分數——80 分以上太陽笑臉「非常適合」、60–79 分綠笑臉「適合」、40–59 分雲平臉「勉強」、40 分以下雨雲哭臉「不適合」。列表球場名下方另有一行白話結論加一句原因（如「適合打・午後可能下雨」），展開後分數旁也顯示同一句。「直接輸入名稱」查到的球場也用同一圖示。直接輸入名稱不需出發地，輸入球場名稱直接查該球場（台灣內建 63 座），開球時間共用步驟 1 的時間。<br>
+      <b>多模型比對</b>：歐洲 ECMWF、美國 GFS、德國 ICON、日本 JMA 四個模型同時呈現，主數字為中位數，旁邊附各模型 min–max 範圍。某模型沒有降雨機率資料時會明示「此模型無機率資料」、不補 0，改以雨量 ≥ 0.1 mm／小時投票判斷是否下雨。可信度依四個模型降雨機率的範圍分高／中／低，模型越不一致可信度越低：綠底「✓ 可信度高」、黃褐底「△ 可信度中」、紅底「! 可信度低・不確定」。<br>
+      <b>車程</b>：先以直線距離粗篩 60 公里內，再用 OSRM 路線估算前 15 座，失敗時退回直線距離估算。顯示為區間並標示方法，不含即時路況；60–70 分鐘標「邊緣」不剔除。<br>
+      <b>擊球金額</b>：台灣內建球場以一般來賓價計，顯示四人一組時每一個人的金額（不乘四、不顯示總額），依開球日期時間只顯示一個適用金額（國定假日通常比照假日，請再確認）。多數球場表列含果嶺、桿弟、球車、什費（18 洞四人一組每人），例外會在該球場註明（如無桿弟、球車另計、時段價差）。基本價由悅來高爾夫球場收費表與各球場官網價目逐場比對後只顯示一個金額，以公告資料最新者為主，並註明採用來源與公告日期；官網未標日期、或新價僅圖檔未取得金額時，採有日期之悅來價並在該球場註明；查不到、僅有分項價格或來源不一致的球場明示「擊球費尚未查證」，不以猜測數字充填。<b>時段價</b>以悅來收費表的高爾夫球日欄位（星期＋費用）與其他優惠備註（早球／午球價）為主，逐場比對各球場官網常態公告，最新公告為主、只顯示一個金額（2026-12-24 全面稽核 63 座），不收短期促銷與球隊／票券價；依你選的開球日期時間自動套用，符合時顯示優惠金額並標示優惠名，不符合顯示平日／假日基本價，不列出全部時段價。53 座有基本價的球場中 38 座可自動套用（含週一／週二高球日、平日早球、假日午球；黃金海岸 2026 年價至 12-31、2027-01-01 起調漲）；其餘 15 座不自動套用並逐場註明原因——悅來表載無高球日且優惠僅球隊／票券價、官網調漲基本價後時段價未查證、或適用時刻界線未明示。多個優惠同時符合時取金額較低者。<b>國外熱門地點</b>（古晉、亞庇、檳城、清邁、沖繩、大阪、德島）主要球場已逐座查官網訪客價存入工具（2026-12-24 查證），查詢時直接顯示原幣別金額，依開球日分平日／假日，並註明含球車／桿弟與否、來源與查證日期；泰國多不分平假日、依季節與時段，日本部分球場（PGM／Accordia 等）依預約日期方案定價、無固定價，官網未公開或查不到金額者明示「擊球費尚未查證」並附官網連結，不猜價。其他國外地點尚未收錄費用，一律明示尚未查證。實際收費以球場公告與訂場確認為準，會員同組、球隊價與短期促銷未列入，可由展開資訊的官網連結自行查閱。<br>
+      <b>球場官網對照</b>：有查證官網的球場附連結；查證有即時影像或官網天氣頁的另外標示按鈕，開球前可對照現場實況。未查證者不硬湊連結。展開資訊另有「Google Map 導航」按鈕，點選以目前位置為起點、開車模式導航到該球場（台灣球場以名稱＋縣市查詢，國外球場以座標定位）。<br>
+      <b>隱私</b>：不需帳號、不收集使用資料。出發地座標送出前會模糊化到約 1 公里（0.01 度），並送到第三方服務 Open-Meteo（氣象與地名）、MET Norway（氣象備援）、OSRM（車程估算）、Overpass／Nominatim（OpenStreetMap 國外球場掃描與地名備援）進行計算；定位在開頁時自動啟動（瀏覽器會先詢問授權），之後只有你按下「使用定位」時才會再啟動；未授權則改用台北市地區排名。點「Google Map 導航」時只把球場名稱／座標送到 Google Maps，本頁不傳送你的定位座標，起點由 Google Maps 以你的目前位置帶入。<br>
+      <b>試用感想</b>：這是試用版，感想請直接回覆分享給你的人；本頁不自動回傳任何使用資料。
+    </p>
+    <footer>
+      <p><b>免責說明</b>：評分、預報與擊球金額僅供參考。氣象模型網格約 9–25 公里，山區與午後雷陣雨可能抓不準；車程不含即時路況。開球前請以球場公告與現場實況為準，雷雨天的安全判斷本工具不做保證。</p>
+      <p>資料來源與授權：氣象資料 <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>（CC BY 4.0）；主服務忙碌／限流時自動改用 <a href="https://api.met.no/" target="_blank" rel="noopener">MET Norway</a> 備援（CC BY 4.0，單一來源、無降雨機率，畫面會明示）；球場與地圖資料 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors（ODbL），台灣內建清單座標取自 OSM 並經篩選（2026-12-24），官網連結經查證後列入，未查證者標示「官網尚未查證」。擊球費基本價來源 <a href="https://ylgolf.com.tw/market/charge/" target="_blank" rel="noopener">悅來高爾夫球場收費表</a> 與各球場官網價目比對後採最新公告（採用來源與日期逐場標示，2026-12-24 彙整）；時段價以悅來收費表高爾夫球日欄位與其他優惠備註為主、逐場比對各球場官網常態公告後採最新者（2026-12-24 全面稽核，採用來源與日期逐場標示於金額說明）。國外熱門地點（古晉、亞庇、檳城、清邁、沖繩、大阪、德島）訪客價逐座取自各球場官網價目（2026-12-24 查證，來源連結逐場標示於金額說明）；官網無固定價者標示尚未查證。國外地點的 OSM 資料可能不完整，球場名稱保留原文。</p>
+    </footer>
+  </details>
+</div>
+<script>
+"use strict";
+var TW_COURSES = [{"n": "南峰高爾夫球場", "c": "南投縣", "lat": 23.9457, "lon": 120.64673}, {"n": "松柏嶺高爾夫球場", "c": "南投縣", "lat": 23.81763, "lon": 120.6609}, {"n": "台中國際高爾夫球場", "c": "台中市", "lat": 24.16395, "lon": 120.76073, "w": "http://www.ticcgolf.com.tw/"}, {"n": "空軍清泉崗高爾夫球場", "c": "台中市", "lat": 24.28729, "lon": 120.62382}, {"n": "豐原高爾夫俱樂部球場", "c": "台中市", "lat": 24.26685, "lon": 120.7622, "w": "http://www.fongyuan-golf.com.tw/Untitled-money%20-%20115.1.1.htm"}, {"n": "霧峰高爾夫球場", "c": "台中市", "lat": 24.03607, "lon": 120.74086, "w": "https://wufonggolf.com.tw/News/LatestNewsDetail/TW/35/91"}, {"n": "鴻禧太平高爾夫球場", "c": "台中市", "lat": 24.13103, "lon": 120.7581}, {"n": "嘉光高爾夫球場", "c": "嘉義縣", "lat": 23.39862, "lon": 120.49723}, {"n": "東洋棕梠湖高爾夫球場", "c": "嘉義縣", "lat": 23.46469, "lon": 120.53732}, {"n": "礁溪高爾夫球場", "c": "宜蘭縣", "lat": 24.82467, "lon": 121.74012}, {"n": "山湖觀高爾夫球場", "c": "屏東縣", "lat": 22.73311, "lon": 120.63413}, {"n": "台豐高爾夫球場", "c": "彰化縣", "lat": 23.99384, "lon": 120.59337, "w": "https://www.taifonggolf.com.tw/pricing/"}, {"n": "大衛營高爾夫俱樂部", "c": "彰化縣", "lat": 23.97051, "lon": 120.54291}, {"n": "彰化高爾夫彰化球場", "c": "彰化縣", "lat": 24.05411, "lon": 120.55608, "w": "https://www.chgccgolf.com.tw/service.php#02"}, {"n": "三鶯高爾夫俱樂部", "c": "新北市", "lat": 24.93249, "lon": 121.39606}, {"n": "八里國際高爾夫球場", "c": "新北市", "lat": 25.11578, "lon": 121.32348, "w": "https://8li.tw/rates/"}, {"n": "北投國華高爾夫俱樂部球場", "c": "新北市", "lat": 25.1536, "lon": 121.47988, "w": "https://khgolf.net/green-fee/"}, {"n": "大屯高爾夫球場", "c": "新北市", "lat": 25.18899, "lon": 121.45768}, {"n": "幸福高爾夫球場", "c": "新北市", "lat": 25.10813, "lon": 121.30257, "w": "https://hsingfu-golf.com.tw/"}, {"n": "揮皇高爾夫球場", "c": "新北市", "lat": 25.14951, "lon": 121.46951, "w": "https://twhh-golf.com/"}, {"n": "東華高爾夫球場", "c": "新北市", "lat": 25.10752, "lon": 121.29211, "w": "https://donghuaelitegolf.com/"}, {"n": "林口高爾夫球場", "c": "新北市", "lat": 25.10732, "lon": 121.38779, "w": "https://www.linkougolf.com.tw/linkou-golf-course.html"}, {"n": "濱海高爾夫球場", "c": "新北市", "lat": 25.28718, "lon": 121.57497}, {"n": "美麗華高爾夫球場", "c": "新北市", "lat": 25.0995, "lon": 121.31399}, {"n": "翡翠高爾夫球場", "c": "新北市", "lat": 25.18123, "lon": 121.66939}, {"n": "臺灣高爾夫俱樂部球場", "c": "新北市", "lat": 25.18144, "lon": 121.43162, "w": "https://www.tgccgolf.com/"}, {"n": "黃金海岸高爾夫球場", "c": "新北市", "lat": 25.279, "lon": 121.60114, "w": "http://www.goldcoastgolf.tw/"}, {"n": "再興高爾夫球場", "c": "新竹縣", "lat": 24.87993, "lon": 121.09156, "w": "https://www.the-club.com.tw/tw/index.php", "cam": "http://114.32.99.242/ipcam/jpeg", "wx": "https://www.weatherlink.com/embeddablePage/show/b95ddb8f52544171ba5719f2be4d48b8/fullscreen"}, {"n": "寶山高爾夫球場", "c": "新竹縣", "lat": 24.732, "lon": 120.97331, "w": "https://www.pao-shan.com.tw/fee/43aa/"}, {"n": "山溪地高爾夫俱樂部", "c": "新竹縣", "lat": 24.76423, "lon": 121.21322, "w": "http://www.suncitygolf.com.tw/"}, {"n": "新竹高爾夫俱樂部球場", "c": "新竹縣", "lat": 24.87826, "lon": 120.97905, "w": "https://www.hgcc.com.tw/home"}, {"n": "旭陽高爾夫俱樂部", "c": "新竹縣", "lat": 24.74318, "lon": 121.18035, "w": "http://www.svgolfclub.tw/main/"}, {"n": "東方日星高爾夫球場", "c": "新竹縣", "lat": 24.71216, "lon": 120.94344, "w": "https://www.gb-golf.com.tw"}, {"n": "立益關西高爾夫球場", "c": "新竹縣", "lat": 24.7814, "lon": 121.19616, "w": "http://www.lilygolf.com.tw"}, {"n": "老爺關西高爾夫球場", "c": "新竹縣", "lat": 24.7481, "lon": 121.19265, "w": "https://www.royalkuanhsi.com/about/price/"}, {"n": "長安高爾夫球場", "c": "新竹縣", "lat": 24.87664, "lon": 121.10993}, {"n": "台北高爾夫俱樂部球場", "c": "桃園市", "lat": 25.06527, "lon": 121.32429, "w": "http://www.taipeigolf.com.tw/"}, {"n": "大溪高爾夫球場", "c": "桃園市", "lat": 24.87993, "lon": 121.32699, "w": "http://www.tasheegolf.com.tw", "camNote": "官網有即時影像入口"}, {"n": "揚昇高爾夫球場", "c": "桃園市", "lat": 24.88154, "lon": 121.15704, "w": "https://www.sunrise-golf.com.tw/"}, {"n": "東方高爾夫球場", "c": "桃園市", "lat": 25.00858, "lon": 121.36182, "w": "http://www.orientgolf.tw"}, {"n": "桃園高爾夫球場", "c": "桃園市", "lat": 24.86606, "lon": 121.24294, "w": "http://www.tygc.com.tw/"}, {"n": "楊梅高爾夫球場", "c": "桃園市", "lat": 24.88485, "lon": 121.12497}, {"n": "永漢高爾夫球場", "c": "桃園市", "lat": 25.09635, "lon": 121.28496, "w": "https://www.qgolf.com.tw/"}, {"n": "第一高爾夫球場", "c": "桃園市", "lat": 25.07291, "lon": 121.33426}, {"n": "統帥高爾夫球場", "c": "桃園市", "lat": 25.06803, "lon": 121.30902}, {"n": "藍鷹高爾夫球場", "c": "桃園市", "lat": 24.83856, "lon": 121.1688}, {"n": "長庚高爾夫俱樂部球場", "c": "桃園市", "lat": 25.02451, "lon": 121.37867, "w": "http://www.cggc.com.tw/"}, {"n": "龍潭高爾夫球場（明台）", "c": "桃園市", "lat": 24.83749, "lon": 121.22153, "w": "https://www.lungtangolf.com.tw/index.html"}, {"n": "東湖高爾夫球場", "c": "臺北市", "lat": 25.0785, "lon": 121.61962}, {"n": "南一高爾夫鄉村俱樂部", "c": "臺南市", "lat": 22.91653, "lon": 120.32955, "w": "https://www.nanyigolf.com.tw/"}, {"n": "南寶高爾夫球場", "c": "臺南市", "lat": 23.15241, "lon": 120.3705}, {"n": "台南高爾夫球場", "c": "臺南市", "lat": 23.03425, "lon": 120.34032}, {"n": "嘉南高爾夫球場", "c": "臺南市", "lat": 23.17112, "lon": 120.37194, "w": "https://www.chianangolf.com.tw/p/blog-page_19.html"}, {"n": "府城高爾夫球場", "c": "臺南市", "lat": 22.99556, "lon": 120.24676}, {"n": "斑芝花高爾夫俱樂部", "c": "臺南市", "lat": 23.29083, "lon": 120.44592, "w": "http://www.bgcc.com.tw/"}, {"n": "花蓮高爾夫球場", "c": "花蓮縣", "lat": 24.00267, "lon": 121.62615, "w": "http://hlgolf.com.tw/index.aspx"}, {"n": "全國高爾夫花園球場", "c": "苗栗縣", "lat": 24.39445, "lon": 120.7179, "w": "https://www.ngcc.com.tw/cras-accumsan-nulla-nec-lacus-ultricies-placerat/"}, {"n": "皇家高爾夫球場", "c": "苗栗縣", "lat": 24.59691, "lon": 120.92758}, {"n": "信誼高爾夫球場", "c": "高雄市", "lat": 22.76412, "lon": 120.42359, "w": "https://hsinyigolf.com.tw/"}, {"n": "大崗山高爾夫球場", "c": "高雄市", "lat": 22.89286, "lon": 120.36905, "w": "https://www.tksg.com.tw/about/37"}, {"n": "大衛營高爾夫球場", "c": "高雄市", "lat": 22.97278, "lon": 120.51691}, {"n": "海軍左營高爾夫球場", "c": "高雄市", "lat": 22.69435, "lon": 120.28157}, {"n": "觀音山球場", "c": "高雄市", "lat": 22.73498, "lon": 120.40378}];
+/* 擊球費：一般來賓價 [平日,假日]。悅來高爾夫球場收費表與球場官網價目比對後只顯示一個，
+   以公告資料最新者為主（d=採用來源之公告/修正日期，s=採用來源，預設悅來）；
+   官網未標日期、或新價僅圖檔未取得金額時，採有日期之悅來價並在 n 註明。
+   表列含果嶺、桿弟、球車、什費（18洞四人一組每人），例外見 n 註明。
+   查不到/分項/來源不一致者不列入，顯示尚未查證。2026-12-24 彙整 */
+var FEES = {
+"南峰高爾夫球場":{f:[3970,4570],d:"2025-12-01"},
+"松柏嶺高爾夫球場":{f:[2970,3270],d:"2026-01-02"},
+"台中國際高爾夫球場":{f:[3740,4650],d:"2026-04-01",s:"球場官網",n:"官網預約價，含果嶺、清潔、設施、桿弟、租車（四人一組每人）；官網定價較高。與悅來比對後採官網 2026-04-01 調整公告"},
+"空軍清泉崗高爾夫球場":{f:[2983,3313],d:"2026-04-01"},
+"豐原高爾夫俱樂部球場":{f:[2690,3040],d:"2026-01-02",n:"四客一桿每人總收費（含稅及代收桿弟費）；官網 2026-01-01 起收費表與悅來一致"},
+"霧峰高爾夫球場":{f:[3580,4180],d:"2026-09-01",n:"官網公告 2026-09-01 起新價格，表列為新價"},
+"鴻禧太平高爾夫球場":{f:[2170,2460],d:"2026-01-07",n:"9 洞球場，表列為 18 洞四人一組每人價"},
+"嘉光高爾夫球場":{f:[1200,1300],d:"2026-01-06",n:"9 洞球場，表列為 18 洞四人一組每人價；9 洞來賓平日 700／假日 750"},
+"東洋棕梠湖高爾夫球場":{f:[3590,4590],d:"2026-01-02"},
+"礁溪高爾夫球場":{f:[3461,3877],d:"2026-07-01"},
+"山湖觀高爾夫球場":{f:[3090,3719],d:"2026-12-14",n:"含果嶺、桿弟、球車、什費；官網 115 年度價表（2026-02-19 公告）與悅來一致"},
+"台豐高爾夫球場":{f:[3800,4750],d:"2026-03-01",s:"球場官網",n:"含果嶺、桿弟（四客一桿）、球車、保險、高協基金；假日僅限會員預約或代訂"},
+"彰化高爾夫彰化球場":{f:[3630,4280],d:"2026-12-14"},
+"八里國際高爾夫球場":{f:[3350,4050],d:"2026-03-02",n:"官網 2026-03-01 起收費標準與悅來一致，官網未逐項列含項"},
+"北投國華高爾夫俱樂部球場":{f:[4320,5220],d:"2026-07-07",s:"球場官網",n:"含果嶺、桿娣、球車、清潔、保險"},
+"大屯高爾夫球場":{f:[3780,4420],d:"2026-07-01"},
+"幸福高爾夫球場":{f:[3515,4080],d:"2026-01-06",n:"含果嶺、桿弟、球車、什費；官網擊球費用表與悅來一致"},
+"揮皇高爾夫球場":{f:[2250,2850],d:"2026-01-06",n:"不含桿弟（無桿弟服務）"},
+"東華高爾夫球場":{f:[4650,5650],d:"2026-03-02",n:"含果嶺、桿弟（一對四）、球車、場地維護、基金、保險；官網收費說明與悅來一致"},
+"林口高爾夫球場":{f:[4800,5700],d:"2026-02-01",n:"假日一般來賓須由會員偕同進場；官網 2026-02-01 起價目表與悅來一致"},
+"濱海高爾夫球場":{f:[3300,3900],d:"2026-07-20",n:"18 洞四人一組每人"},
+"美麗華高爾夫球場":{f:[6720,7820],d:"2026-01-06"},
+"臺灣高爾夫俱樂部球場":{f:[4950,5950],d:"2026-08-17",s:"球場官網",n:"含果嶺、衣櫃、保險、桿弟、雜項，官網未列球車費分項。與悅來比對後採官網收費明細"},
+"黃金海岸高爾夫球場":{f:[3500,3900],d:"2026-01-02",n:"表列為 2026 年價；官網 2026-11-12 公告 2027-01-01 起一般來賓平日 3,600／假日 4,100"},
+"再興高爾夫球場":{f:[3750,4400],d:"2026-03-02"},
+"寶山高爾夫球場":{f:[2567,3005],d:"2026-01-07",n:"官網 2026-09-01 起新價，基本價表列仍為悅來舊表，訂場前請確認"},
+"山溪地高爾夫俱樂部":{f:[3200,4100],d:"2026-11-06",n:"18 洞四人一組每人"},
+"新竹高爾夫俱樂部球場":{f:[3510,3850],d:"2026-09-30",s:"球場官網",n:"含果嶺、代收、稅金、桿弟（四人一組每人），官網未明列球車費。與悅來比對後採官網 2026-10-01 起新價"},
+"旭陽高爾夫俱樂部":{f:[3950,4820],d:"2026-01-08"},
+"立益關西高爾夫球場":{f:[4159,5159],d:"2026-09-01",s:"球場官網",n:"含電動車、桿弟、保險基金；表列為上午價。與悅來比對後採官網 2026-09-01 調漲公告"},
+"老爺關西高爾夫球場":{f:[4390,4690],d:"2026-10-01",s:"球場官網",n:"官網分項加總（四人一組每人）：果嶺平日 3,200／假日 3,500＋桿弟 750（一對四）＋四人座球車 1,600 分攤＋保險 40。與悅來比對後採官網 2026-10-01 起收費標準"},
+"台北高爾夫俱樂部球場":{f:[4000,4400],d:"2026-12-22",n:"含果嶺、保險、清潔、球車、桿弟及稅；官網價目與悅來一致"},
+"大溪高爾夫球場":{f:[4800,7500],d:"2026-01-06",n:"官網牌價平日較高但未標公告日期，與悅來不一致，採有日期之悅來價，訂場前請確認"},
+"揚昇高爾夫球場":{f:[5200,7000],d:"2026-01-06",n:"官網牌價（果嶺費另加桿娣、球車等分項）未標公告日期且高於悅來表列，採有日期之悅來價，訂場前請確認"},
+"東方高爾夫球場":{f:[6600,8840],d:"2026-01-06",cat:"會員代訂來賓價",n:"含桿弟，球車費另計 1,600／部由同組分攤，每人金額未含球車分攤。官網一般來賓價較高，表列為會員代訂價"},
+"桃園高爾夫球場":{f:[3700,4200],d:"2026-06-01"},
+"楊梅高爾夫球場":{f:[3200,3800],d:"2026-01-06"},
+"永漢高爾夫球場":{f:[6440,7440],d:"2026-09-01",cat:"無居留證外籍人士價",n:"會員代訂本國來賓平日 5,540／假日 6,340。官網公告 2027-01-01 起來賓價調為平日 6,640／假日 7,940（2026-12-16 公告）"},
+"第一高爾夫球場":{f:[3700,4500],d:"2026-01-06",n:"含桿弟、球車、衣櫃、保險；官網價目表與悅來一致"},
+"統帥高爾夫球場":{f:[3680,4280],d:"2026-01-16"},
+"長庚高爾夫俱樂部球場":{f:[4200,4800],d:"2026-04-20",n:"官網收費表未標日期，且 2026-06-01 起部分收費項目調整（圖檔公告，金額未取得），採有日期之悅來價，訂場前請確認"},
+"龍潭高爾夫球場（明台）":{f:[4770,6770],d:"2026-12-01",n:"官網收費標準與悅來一致"},
+"南一高爾夫鄉村俱樂部":{f:[4060,4460],d:"2026-01-07",n:"含果嶺、球車、設施維護與桿弟（桿弟費僅收現金）；官網 2026 年收費調整公告與悅來一致"},
+"南寶高爾夫球場":{f:[3170,3570],d:"2026-01-02"},
+"台南高爾夫球場":{f:[3100,3490],d:"2026-10",s:"球場官網",n:"四人一組含 1 球車＋1 桿弟。與悅來比對後採官網 2026-08 調漲後價目"},
+"嘉南高爾夫球場":{f:[3830,4350],d:"2026-01-07"},
+"斑芝花高爾夫俱樂部":{f:[2570,2780],d:"2026-03-11"},
+"花蓮高爾夫球場":{f:[3515,3915],d:"2026-06-16",s:"球場官網",n:"四客一桿價。與悅來比對後採官網 2026-06-16 新表"},
+"全國高爾夫花園球場":{f:[4180,4880],d:"2026",s:"球場官網",n:"含四客一桿弟費用，不足四人需補桿弟／租車差額。與悅來比對後採官網 2026 年度價格表（2026-07 公告下半年表）"},
+"皇家高爾夫球場":{f:[2950,3580],d:"2026-10-01"},
+"信誼高爾夫球場":{f:[3330,3980],d:"2026-08-27",n:"桿弟費不接受刷卡"},
+"大崗山高爾夫球場":{f:[3355,3835],d:"2026-07-17",n:"桿弟費不接受刷卡"},
+"觀音山球場":{f:[2700,3000],d:"2026-01-07"}
+};
+var FEE_NOTES = {
+"翡翠高爾夫球場":"公開來源金額不一致（悅來 2026-12-21 表列與其他整理不同），訂場前請向球場確認",
+"三鶯高爾夫俱樂部":"公開資料顯示為短九洞／練習型態，未查得 18 洞來賓擊球費",
+"大衛營高爾夫俱樂部":"公開資料顯示為練習場型態，未查得 18 洞來賓擊球費",
+"大衛營高爾夫球場":"僅查得果嶺費分項，未確認含桿弟／球車總額",
+"海軍左營高爾夫球場":"9 洞營區球場，僅查得果嶺費分項，未確認總額；入場需換通行證",
+"東湖高爾夫球場":"公開資料顯示為練習場，未查得 18 洞來賓擊球費",
+"府城高爾夫球場":"公開資料顯示為練習場，未查得 18 洞來賓擊球費",
+"東方日星高爾夫球場":"已停業（2025-06-16 起結束營業），無擊球費",
+"長安高爾夫球場":"已停業（2020-02 起暫停營業），無擊球費",
+"藍鷹高爾夫球場":"已停業（2018-01 封閉），無擊球費"
+};
+/* 時段價：以悅來收費表（高爾夫球日欄位：星期+費用；其他優惠備註：早球/午球價）為主，
+   逐場比對球場官網常態公告，最新公告為主、只顯示一個金額（src 標示採用來源），
+   只收固定時段或星期優惠，不收短期促銷與球隊/票券價。2026-12-24 全面稽核 63 座；
+   金額為 18 洞四人一組每人。官網調漲基本價後時段價未查證者不自動套用，見 SLOT_NOTES。
+   days: 0=週日..6=週六；before/after 為開球時刻界線（before 不含該時刻，after 含）；
+   months 為適用月份；from/until 為生效期間；cond 為適用條件。
+   依開球日期時間自動套用，多個符合取金額較低者；不符合顯示平日/假日基本價。
+   官網有優惠但星期/時刻界線/總額未明示者不自動套用，見 SLOT_NOTES。 */
+var WD=[1,2,3,4,5], WE=[0,6];
+var SLOTS = {
+"豐原高爾夫俱樂部球場":{url:"http://www.fongyuan-golf.com.tw/Untitled-money%20-%20115.1.1.htm",d:"2026-01-01 起",note:"週一 07:30 前以早球價計；悅來收費表（2026-01-02）載平日 8:00 前 2,290，界線與官網不同，採官網",list:[
+  {name:"平日早球價",days:WD,before:"07:30",price:2290},
+  {name:"週一球場日",days:[1],after:"07:30",price:2460}]},
+"霧峰高爾夫球場":{url:"https://wufonggolf.com.tw/News/LatestNewsDetail/TW/35/91",d:"2026-09-01 起",note:"早球界線 6–9 月 08:30 前、10–5 月 07:30 前",list:[
+  {name:"平日早球價",days:WD,months:[6,7,8,9],before:"08:30",price:2280},
+  {name:"平日早球價",days:WD,months:[10,11,12,1,2,3,4,5],before:"07:30",price:2280}]},
+"台豐高爾夫球場":{url:"https://www.taifonggolf.com.tw/pricing/",d:"2026-03-01 起",note:"週一早球同時符合高球日時取較低的早球價，官網未說明擇一",list:[
+  {name:"平日早球價",days:WD,before:"07:25",price:2965},
+  {name:"週一高球日",days:[1],price:3400}]},
+"彰化高爾夫彰化球場":{url:"https://www.chgccgolf.com.tw/service.php#02",d:"2026-12-01 起",note:"遇國定假日球場日取消並以假日收費；官網未逐項列含項",list:[
+  {name:"週一球場日",days:[1],price:2750},
+  {name:"平日早球價",days:WD,before:"08:00",price:2750}]},
+"八里國際高爾夫球場":{url:"https://8li.tw/rates/",d:"2026-03-01 起",note:"官網未逐項列含項，註明三人或以上適用",list:[
+  {name:"週一高球日",days:[1],price:2800},
+  {name:"平日早球價",days:WD,before:"08:00",price:2800},
+  {name:"週六午球價",days:[6],after:"12:00",price:3650},
+  {name:"週日價",days:[0],price:3650}]},
+"大屯高爾夫球場":{url:"https://ylgolf.com.tw/market/charge/",src:"悅來收費表",d:"2026-07-01 修正",note:"週一高球日 3,350；平日 09:00 前早球 2,990（平日原價 3,780，SHOWGOLF 同步相同數字），週一早球取較低的早球價",list:[
+  {name:"週一高球日",days:[1],price:3350},
+  {name:"平日早球價",days:WD,before:"09:00",price:2990}]},
+"幸福高爾夫球場":{url:"https://hsingfu-golf.com.tw/batting-charge/",d:"官網未標日期",note:"國定假日／連假平日視同假日；官網同頁另有 2024-12-01 舊圖表價格較低，訂場時確認",list:[
+  {name:"週一高球日",days:[1],price:3075},
+  {name:"平日早球價",days:[2,3,4,5],months:[5,6,7,8,9,10],before:"07:00",price:3075},
+  {name:"平日早球價",days:[2,3,4,5],months:[11,12,1,2,3,4],before:"08:00",price:3075}]},
+"東華高爾夫球場":{url:"https://donghuaelitegolf.com/price/",d:"官網未標日期（頁面 2026-03-12 更新）",note:"早球分 N1／N2 兩段，冬夏界線不同",list:[
+  {name:"平日早球價",days:WD,months:[10,11,12,1,2,3],before:"07:00",price:3580},
+  {name:"平日早球價",days:WD,months:[10,11,12,1,2,3],after:"07:00",before:"08:30",price:3880},
+  {name:"平日早球價",days:WD,months:[4,5,6,7,8,9],before:"06:30",price:3580},
+  {name:"平日早球價",days:WD,months:[4,5,6,7,8,9],after:"06:30",before:"08:30",price:3880}]},
+"臺灣高爾夫俱樂部球場":{url:"https://tgccgolf.com/price/",d:"官網未標日期",note:"分項合計，官網未列球車費分項；早球列於平日表",list:[
+  {name:"週一高球日",days:[1],price:3950},
+  {name:"平日早球價",days:WD,months:[5,6,7,8,9,10,11],before:"09:00",price:3950},
+  {name:"平日早球價",days:WD,months:[12,1,2,3,4],before:"08:30",price:3950}]},
+"黃金海岸高爾夫球場":{url:"http://www.goldcoastgolf.tw/pay.php",d:"2026 年價依悅來收費表 2026-01-02 修正；2027-01-01 起依官網 2026-11-12 公告",note:"2026 年週一高球日 2,850、平日 06:30 前迎旭球 2,500／08:30 前 2,650（至 2026-12-31）；2027-01-01 起調漲為週一 3,150、迎旭球 2,700／2,950，11–3 月界線 07:30、其餘月份 06:30",list:[
+  {name:"週一高球日",days:[1],until:"2026-12-31",price:2850},
+  {name:"迎旭球價",days:WD,before:"06:30",until:"2026-12-31",price:2500},
+  {name:"迎旭球價",days:WD,after:"06:30",before:"08:30",until:"2026-12-31",price:2650},
+  {name:"週一高球日",days:[1],from:"2027-01-01",price:3150},
+  {name:"迎旭球價",days:WD,months:[11,12,1,2,3],before:"07:30",from:"2027-01-01",price:2700},
+  {name:"迎旭球價",days:WD,months:[11,12,1,2,3],after:"07:30",before:"08:30",from:"2027-01-01",price:2950},
+  {name:"迎旭球價",days:WD,months:[4,5,6,7,8,9,10],before:"06:30",from:"2027-01-01",price:2700},
+  {name:"迎旭球價",days:WD,months:[4,5,6,7,8,9,10],after:"06:30",before:"08:30",from:"2027-01-01",price:2950}]},
+"寶山高爾夫球場":{url:"https://www.pao-shan.com.tw/fee/43aa/",d:"2026-09-01 起",note:"無借球證、四人一組每人價；官網未列含項。悅來收費表（2026-01-07）載平日 9:00 前 1,964，官網 2026-09-01 新價較新，採官網",list:[
+  {name:"平日早球價",days:WD,before:"09:00",price:2323},
+  {name:"週一／週二優惠價",days:[1,2],price:2323}]},
+"新竹高爾夫俱樂部球場":{url:"https://www.hgcc.com.tw/price",d:"2026-10-01 起",note:"優惠需下場前先行告知；官網未明列球車費",list:[
+  {name:"週一高球日",days:[1],price:3160},
+  {name:"平日早球價",days:WD,before:"08:30",price:3400}]},
+"旭陽高爾夫俱樂部":{url:"https://www.svgolfclub.tw/%E6%9C%80%E6%96%B0%E6%B6%88%E6%81%AF/%E6%94%B6%E8%B2%BB%E8%AA%AA%E6%98%8E.html",d:"官網未標日期",note:"需前一天預約；週日 10:30 後午球 3,850 依悅來收費表（2026-01-08，官網未標時刻界線）",list:[
+  {name:"週一高球日",days:[1],price:3210},
+  {name:"平日早球價",days:WD,before:"08:30",price:3210},
+  {name:"週日午球價",days:[0],after:"10:30",price:3850}]},
+"台北高爾夫俱樂部球場":{url:"https://www.taipeigolf.com.tw/page/court.asp",d:"2026-11-01 起",note:"平日早球每人 3,300：官網未給固定時刻（清晨開球後 2 小時內），悅來收費表（2026-12-22）載夏季 7:00 前、冬季 8:00 前，但夏冬月份未明示，未自動套用；高球日遇國定假日以假日收費",list:[
+  {name:"週一高球日",days:[1],price:3420}]},
+"大溪高爾夫球場":{url:"http://www.tasheegolf.com.tw/news_content.php?sn=198",d:"官網年度專案至 2026-12-31；週一高球日依悅來收費表 2026-01-06 修正",note:"平日早球為官網年度專案，含項未寫，期限後不套用；週一高球日 4,200 依悅來收費表，週一早球取較低的早球價",list:[
+  {name:"週一高球日",days:[1],price:4200},
+  {name:"平日早球價",days:WD,before:"08:00",until:"2026-12-31",cond:"限國人",price:3900}]},
+"桃園高爾夫球場":{url:"https://www.tygc.com.tw/golf-club/",d:"2026-06-01 起",note:"官網未寫含項；平日 09:00 前早球 3,350（限本國籍）依悅來收費表 2026-06-01 修正",list:[
+  {name:"週一優惠價",days:[1],cond:"提前預約、每組 3 位以上，優惠不可合併",price:3200},
+  {name:"平日早球價",days:WD,before:"09:00",cond:"限本國籍",price:3350}]},
+"永漢高爾夫球場":{url:"https://www.qgolf.com.tw/b81.php",d:"2024-05-01 起",note:"2027-01-01 起早球改為每人 3,810 且須會員同組或代訂，未列入自動套用",list:[
+  {name:"平日早球價",days:WD,before:"08:00",until:"2026-12-31",cond:"本國人士或持居留證者滿三人成組",price:3590}]},
+"長庚高爾夫俱樂部球場":{url:"https://www.cggc.com.tw/",d:"官網未標日期",note:"官網收費表未標日期且基本價（平日 4,000／假日 4,600）與悅來表不一致，訂場時確認；悅來收費表（2026-04-20）載週一高球日 3,900，與官網 3,700 不同，採官網；早球需預約",list:[
+  {name:"週一高爾夫球日",days:[1],price:3700},
+  {name:"平日早球價",days:WD,months:[11,12,1,2,3,4],before:"07:30",price:3400}]},
+"龍潭高爾夫球場（明台）":{url:"https://www.lungtangolf.com.tw/charges.html",d:"2026-06-01 起",note:"含果嶺、桿弟、電動車、場地維護、更衣室、保險",list:[
+  {name:"假日午球價",days:WE,after:"11:00",price:4500}]},
+"南一高爾夫鄉村俱樂部":{url:"https://nanyigolf.com.tw/charge/",d:"2026 年收費表；週一球場日依悅來收費表 2026-01-07 修正",note:"平日 08:00–09:00 官網未公布價格，該時段顯示基本價（悅來表載週二至五 8:30 前 2,920，界線與官網不同，採官網）；週一球場日官網僅公布果嶺費折扣，總額 2,960 依悅來收費表；桿弟費僅收現金",list:[
+  {name:"週一球場日",days:[1],price:2960},
+  {name:"平日早球價",days:WD,before:"07:00",price:2830},
+  {name:"平日早球價",days:WD,after:"07:00",before:"08:00",price:2920}]},
+"全國高爾夫花園球場":{url:"https://www.ngcc.com.tw/cras-accumsan-nulla-nec-lacus-ultricies-placerat/",d:"2026 年 7–12 月公告",note:"高球日遇國定假日及連續假期取消；公告期間至 2026-12-31，期限後不套用",list:[
+  {name:"週一高球日",days:[1],until:"2026-12-31",price:2630},
+  {name:"平日早球價",days:WD,before:"07:30",until:"2026-12-31",price:2630}]},
+"南峰高爾夫球場":{url:"https://ylgolf.com.tw/market/charge/",src:"悅來收費表",d:"2025-12-01 修正",note:"悅來表載無高球日；早球 4–9 月 09:00 前、10–3 月 08:30 前",list:[
+  {name:"平日早球價",days:WD,months:[4,5,6,7,8,9],before:"09:00",price:2470},
+  {name:"平日早球價",days:WD,months:[10,11,12,1,2,3],before:"08:30",price:2470}]},
+"松柏嶺高爾夫球場":{url:"https://ylgolf.com.tw/market/charge/",src:"悅來收費表",d:"2026-01-02 修正",note:"週一早球同時符合高球日時取較低的早球價",list:[
+  {name:"週一高球日",days:[1],price:2320},
+  {name:"平日早球價",days:WD,before:"08:00",price:2050}]},
+"空軍清泉崗高爾夫球場":{url:"https://ylgolf.com.tw/market/charge/",src:"悅來收費表",d:"2026-04-01 修正",note:"軍方球場，入場規定請先向球場確認",list:[
+  {name:"週一高球日",days:[1],price:2213},
+  {name:"平日早球價",days:[2,3,4,5],before:"08:00",price:2422}]},
+"鴻禧太平高爾夫球場":{url:"https://ylgolf.com.tw/market/charge/",src:"悅來收費表",d:"2026-01-07 修正",note:"9 洞球場，表列為 18 洞四人一組每人價",list:[
+  {name:"週二高球日",days:[2],price:1850}]},
+"東洋棕梠湖高爾夫球場":{url:"https://ylgolf.com.tw/market/charge/",src:"悅來收費表",d:"2026-01-02 修正",note:"悅來表載無高球日",list:[
+  {name:"平日早球價",days:WD,before:"08:00",price:2890}]},
+"礁溪高爾夫球場":{url:"https://ylgolf.com.tw/market/charge/",src:"悅來收費表",d:"2026-07-01 修正",note:"週一早球同時符合高球日時同價",list:[
+  {name:"週一高球日",days:[1],price:2775},
+  {name:"平日早球價",days:[2,3,4,5],before:"08:00",price:2775}]},
+"山湖觀高爾夫球場":{url:"https://ylgolf.com.tw/market/charge/",src:"悅來收費表",d:"2026-12-14 修正",note:"週二為縣民日，限屏東縣民",list:[
+  {name:"週一高球日",days:[1],price:2985},
+  {name:"週二縣民日",days:[2],cond:"限屏東縣民",price:2724},
+  {name:"平日早球價",days:[3,4,5],before:"08:00",price:2724}]},
+"濱海高爾夫球場":{url:"https://ylgolf.com.tw/market/charge/",src:"悅來收費表",d:"2026-07-20 修正",note:"假日 12:00 前 3,900、12:00 後 3,600",list:[
+  {name:"週一／週二優惠價",days:[1,2],price:2900},
+  {name:"平日早球價",days:[3,4,5],before:"08:00",price:2800},
+  {name:"假日午球價",days:WE,after:"12:00",price:3600}]},
+"再興高爾夫球場":{url:"https://ylgolf.com.tw/market/charge/",src:"悅來收費表",d:"2026-03-02 修正",note:"平日 11:00 後 3,750 與基本價相同",list:[
+  {name:"週一高球日",days:[1],price:3350},
+  {name:"平日早球價",days:WD,before:"08:00",price:3350}]},
+"山溪地高爾夫俱樂部":{url:"https://ylgolf.com.tw/market/charge/",src:"悅來收費表",d:"2026-11-06 修正",note:"一般來賓平日 08:30 前 3,200 與基本價相同、10:30 後 3,450",list:[
+  {name:"週一高球日",days:[1],price:2800},
+  {name:"假日午球價",days:WE,after:"11:00",price:3950}]},
+"嘉南高爾夫球場":{url:"https://ylgolf.com.tw/market/charge/",src:"悅來收費表",d:"2026-01-07 修正",note:"週一早球同時符合高球日時同價",list:[
+  {name:"週一高球日",days:[1],price:2680},
+  {name:"平日早球價",days:WD,before:"08:00",price:2680}]},
+"斑芝花高爾夫俱樂部":{url:"https://ylgolf.com.tw/market/charge/",src:"悅來收費表",d:"2026-03-11 修正",note:"",list:[
+  {name:"週一高球日",days:[1],price:2255}]},
+"皇家高爾夫球場":{url:"https://ylgolf.com.tw/market/charge/",src:"悅來收費表",d:"2026-10-01 修正",note:"悅來表載無高球日",list:[
+  {name:"平日早球價",days:WD,before:"08:30",price:2650}]},
+"信誼高爾夫球場":{url:"https://ylgolf.com.tw/market/charge/",src:"悅來收費表",d:"2026-08-27 修正",note:"桿弟費不接受刷卡",list:[
+  {name:"週一高球日",days:[1],price:3080},
+  {name:"平日早球價",days:[2,3,4,5],before:"08:30",price:3080}]},
+"大崗山高爾夫球場":{url:"https://ylgolf.com.tw/market/charge/",src:"悅來收費表",d:"2026-07-17 修正",note:"桿弟費不接受刷卡",list:[
+  {name:"週一高球日",days:[1],price:2875},
+  {name:"平日早球價",days:[2,3,4,5],before:"09:00",price:2875}]},
+"觀音山球場":{url:"https://ylgolf.com.tw/market/charge/",src:"悅來收費表",d:"2026-01-07 修正",note:"",list:[
+  {name:"週一高球日",days:[1],price:2400},
+  {name:"平日早球價",days:[2,3,4,5],before:"08:00",price:2400}]},
+"南寶高爾夫球場":{url:"https://ylgolf.com.tw/market/charge/",src:"悅來收費表",d:"2026-01-02 修正",note:"",list:[
+  {name:"週二高球日",days:[2],price:2490},
+  {name:"平日早球價",days:[1,3,4,5],before:"08:00",price:2490}]}
+};
+/* 官網有時段/條件優惠但星期、時刻界線或總額未明示，不自動套用；或官網價目無法讀取 */
+var SLOT_NOTES = {
+"台中國際高爾夫球場":"悅來收費表（2026-01-06）載週一高球日與週二至五 7:30 前早球每人 2,880，但官網 2026-04-01 已調漲基本價，時段價是否同步未查證，未自動套用，訂場時確認",
+"嘉光高爾夫球場":"悅來收費表（2026-01-06）載無高球日；9 洞球場，未查得常態早球／午球優惠",
+"北投國華高爾夫俱樂部球場":"悅來收費表（2026-07-07）載無高球日；未查得常態早球／午球優惠，優惠為球隊人數價，未自動套用",
+"揮皇高爾夫球場":"悅來收費表（2026-01-06）載無高球日；官網平日女性兩人以上同行每人 2,100，屬條件優惠，未自動套用",
+"林口高爾夫球場":"悅來收費表（2026-02-01）載無高球日；優惠為球隊人數價與優待券，未自動套用",
+"美麗華高爾夫球場":"悅來收費表（2026-01-06）載無高球日；優惠為球隊人數價，未自動套用",
+"立益關西高爾夫球場":"悅來收費表（2026-01-08）載無高球日，優惠為 12 人以上球隊價；官網分上午／下午價（平日下午每人 4,359、週六及國定假日下午 4,959，2026-09-01 起）但未公布上下午界線時刻，未自動套用，顯示上午基本價，訂場時確認",
+"老爺關西高爾夫球場":"悅來收費表（2026-01-08）載週一高球日、週二仕女日與平日 8:30 前每人 2,940，但官網 2026-10-01 已調漲基本價，時段價是否同步未查證，未自動套用，訂場時確認",
+"揚昇高爾夫球場":"悅來收費表（2026-01-06）載無高球日；優惠為 20 人以上球隊價，未自動套用",
+"東方高爾夫球場":"官網週一高爾夫球日來賓果嶺費 5 折，總額未確認；悅來收費表（2026-01-06）載週一 4,740 為需會員同行之球隊價，未自動套用",
+"楊梅高爾夫球場":"悅來收費表（2026-01-06）載無高球日；優惠為球隊人數價與貴賓券，未自動套用",
+"第一高爾夫球場":"悅來收費表（2026-01-06）載無高球日；優惠為貴賓券價，未自動套用",
+"統帥高爾夫球場":"悅來收費表（2026-01-16）載無高球日；優惠為 3 組以上球隊價，未自動套用",
+"花蓮高爾夫球場":"悅來收費表（2026-01-08）載無高球日；縣民 07:00 前每人 1,900、軍人及退伍軍人優惠屬條件優惠，未自動套用",
+"台南高爾夫球場":"悅來收費表（2026-01-06）載平日 8:00 前每人 2,140、週一與週三高球日（費用未載），但官網 2026-08 已調漲基本價，時段價是否同步未查證，未自動套用，訂場時確認"
+};
+var WEEKDAYS = ["週日","週一","週二","週三","週四","週五","週六"];
+var WEEKDAY1 = ["日","一","二","三","四","五","六"];
+var PRESETS = [
+  {n:"台北市",lat:25.05306,lon:121.52639},{n:"桃園市",lat:24.99368,lon:121.29696},
+  {n:"新竹市",lat:24.80361,lon:120.96861},{n:"台中市",lat:24.1469,lon:120.6839},
+  {n:"嘉義市",lat:23.47917,lon:120.44889},{n:"台南市",lat:22.99259,lon:120.20507},
+  {n:"高雄市",lat:22.61626,lon:120.31333},{n:"宜蘭市",lat:24.757,lon:121.753},
+  {n:"花蓮市",lat:23.97694,lon:121.60444}
+];
+var MODELS = [
+  {id:"ecmwf_ifs025",label:"歐洲 ECMWF"},
+  {id:"gfs_seamless",label:"美國 GFS"},
+  {id:"icon_seamless",label:"德國 ICON"},
+  {id:"jma_seamless",label:"日本 JMA"}
+];
+/* Overpass 備援站（2026-12-24 實測：de 與 mail.ru 可用、kumi/private.coffee 忙碌 504、
+   原 nchc 站已無回應移除）；查詢時依序啟動、先成功者勝，結果快取 7 天 */
+var OVERPASS = [
+  "https://overpass-api.de/api/interpreter",
+  "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+  "https://overpass.kumi.systems/api/interpreter",
+  "https://overpass.private.coffee/api/interpreter"
+];
+var state = { method:"locate", sort:"score", mode:"tw",
+  origin:{n:"台北市",lat:25.05306,lon:121.52639},
+  regionOrigin:{n:"台北市",lat:25.05306,lon:121.52639},
+  locateOrigin:null, foreignOrigin:null, lastResults:null,
+  teeSelDate:null, calViewYear:0, calViewMonth:0,
+  querySeq:0, queriedTeeMs:null, autoTimer:null, lastSingleCourse:null, pendingWarn:"" };
+var $ = function(id){ return document.getElementById(id); };
+
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function blur(v){ return Math.round(v*100)/100; }
+function haversine(a,b,c,d){
+  var R=6371, p=Math.PI/180, x=(c-a)*p, y=(d-b)*p;
+  var h=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*p)*Math.cos(c*p)*Math.sin(y/2)*Math.sin(y/2);
+  return 2*R*Math.asin(Math.sqrt(h));
+}
+function median(arr){
+  var a=arr.filter(function(v){return v!=null && isFinite(v);}).slice().sort(function(x,y){return x-y;});
+  if(!a.length) return null;
+  var m=Math.floor(a.length/2);
+  return a.length%2 ? a[m] : (a[m-1]+a[m])/2;
+}
+function minOf(a){ a=a.filter(function(v){return v!=null&&isFinite(v);}); return a.length?Math.min.apply(null,a):null; }
+function maxOf(a){ a=a.filter(function(v){return v!=null&&isFinite(v);}); return a.length?Math.max.apply(null,a):null; }
+function fmt(v,d){ return v==null||!isFinite(v) ? "—" : Number(v).toFixed(d==null?0:d); }
+function fetchTimeout(url,opts,ms){
+  opts=opts||{}; ms=ms||12000;
+  if(window.AbortController){
+    var ctl=new AbortController(); opts.signal=ctl.signal;
+    var t=setTimeout(function(){ctl.abort();},ms);
+    return fetch(url,opts).then(function(r){clearTimeout(t);return r;},
+      function(e){clearTimeout(t);throw e;});
+  }
+  return fetch(url,opts);
+}
+function cacheGet(key,maxAgeMs){
+  try{
+    var raw=localStorage.getItem(key); if(!raw) return null;
+    var obj=JSON.parse(raw);
+    if(Date.now()-obj.t<=maxAgeMs) return {data:obj.data,t:obj.t,fresh:true};
+    return {data:obj.data,t:obj.t,fresh:false};
+  }catch(e){ return null; }
+}
+function cacheSet(key,data){
+  try{ localStorage.setItem(key,JSON.stringify({t:Date.now(),data:data})); }catch(e){}
+}
+function setStatus(html){ $("status").innerHTML=html; }
+function inTaiwan(lat,lon){ return lat>=21.5&&lat<=25.6&&lon>=119&&lon<=122.6; }
+function regionLabel(){
+  $("regionOriginName").textContent=state.regionOrigin.n;
+  var chips=$("presetChips").children;
+  for(var i=0;i<chips.length;i++){
+    chips[i].setAttribute("aria-pressed", chips[i].textContent===state.regionOrigin.n ? "true":"false");
+  }
+}
+/* ---------- 出發地 ---------- */
+function renderPresets(){
+  var box=$("presetChips"); box.innerHTML="";
+  PRESETS.forEach(function(p){
+    var b=document.createElement("button"); b.className="chip"; b.textContent=p.n;
+    b.setAttribute("aria-pressed","false");
+    b.onclick=function(){ pickRegion(p.n,p.lat,p.lon); };
+    box.appendChild(b);
+  });
+}
+function pickRegion(name,lat,lon){
+  state.regionOrigin={n:name,lat:lat,lon:lon};
+  $("regionGeoResults").innerHTML=""; $("regionInput").value="";
+  regionLabel();
+  if(!inTaiwan(lat,lon))
+    setStatus('<span class="warn">「'+esc(name)+'」不在台灣，地區排名用的是台灣內建清單；查國外球場請改選步驟 2「國外地點」。</span>');
+  else if(state.method==="region"&&scheduleAutoQuery(500))
+    setStatus("出發地已選「"+esc(name)+"」，依步驟 1 開球時間查詢中…");
+  else setStatus("");
+}
+function pickForeign(name,lat,lon){
+  state.foreignOrigin={n:name,lat:lat,lon:lon};
+  $("foreignGeoResults").innerHTML=""; $("foreignInput").value="";
+  $("foreignOriginName").textContent=name;
+  if(state.method==="foreign"&&scheduleAutoQuery(500))
+    setStatus("國外地點已選「"+esc(name)+"」，依步驟 1 開球時間查詢中…");
+  else setStatus("國外地點已選「"+esc(name)+"」，選好步驟 1 的開球時間後按查詢。");
+}
+/* 指定球場：以名稱比對台灣內建清單（去掉「高爾夫球場」等字尾再比） */
+function courseCore(s){
+  return String(s||"").replace(/\s+/g,"").replace(/(高爾夫|俱樂部|鄉村|球場|球會)/g,"");
+}
+function findCourses(q){
+  var core=courseCore(q);
+  if(core.length<2) return [];
+  var exact=TW_COURSES.filter(function(c){ return c.n===String(q).trim(); });
+  if(exact.length) return exact;
+  return TW_COURSES.filter(function(c){
+    return c.n.indexOf(core)>=0 || courseCore(c.n).indexOf(core)>=0;
+  }).slice(0,5);
+}
+function searchPlace(inputId,boxId,onPick){
+  var q=$(inputId).value.trim();
+  if(!q){ setStatus("請先輸入地名，再按搜尋地名。"); $(inputId).focus(); return; }
+  var box=$(boxId); box.innerHTML='<p class="note"><span class="spin"></span>搜尋「'+esc(q)+'」中…</p>';
+  var url="https://geocoding-api.open-meteo.com/v1/search?count=6&language=zh&format=json&name="+encodeURIComponent(q);
+  fetchTimeout(url,{},10000).then(function(r){return r.json();}).then(function(d){
+    var res=(d&&d.results)||[];
+    if(res.length){ showGeo(res.map(function(r){
+      return {n:r.name+(r.admin1?"（"+r.admin1+"）":"")+(r.country?"・"+r.country:""),lat:r.latitude,lon:r.longitude};
+    })); }
+    else return nominatim(q);
+  }).catch(function(){ return nominatim(q); }).catch(function(){
+    box.innerHTML='<p class="note">地名搜尋失敗（網路或服務忙碌），請換個地名再試。</p>';
+  });
+  function nominatim(qq){
+    var u="https://nominatim.openstreetmap.org/search?format=json&limit=6&accept-language=zh-TW&q="+encodeURIComponent(qq);
+    return fetchTimeout(u,{},10000).then(function(r){return r.json();}).then(function(d){
+      if(d&&d.length) showGeo(d.map(function(r){
+        return {n:r.display_name,lat:parseFloat(r.lat),lon:parseFloat(r.lon)};
+      }));
+      else box.innerHTML='<p class="note">找不到「'+esc(qq)+'」。可試英文地名（例 Osaka、Kota Kinabalu）。</p>';
+    });
+  }
+  function showGeo(list){
+    box.innerHTML="";
+    list.forEach(function(r){
+      var b=document.createElement("button"); b.textContent=r.n;
+      b.onclick=function(){ onPick(r.n.split("（")[0].split(",")[0],r.lat,r.lon); };
+      box.appendChild(b);
+    });
+  }
+}
+/* 開頁自動定位（auto=true）：失敗或未授權時改用台北市地區排名直接查詢，
+   不讓第一次用的人卡在授權畫面；手動按「使用定位」失敗則留在定位頁說明 */
+function locate(auto){
+  if(!navigator.geolocation){
+    if(auto) locateFallback();
+    else setStatus("此瀏覽器不支援定位，請改用地區排名或國外地點輸入地名。");
+    return;
+  }
+  $("locateState").textContent="定位中…";
+  setStatus('<span class="spin"></span>定位中…（座標送出前模糊化約 1 公里）');
+  navigator.geolocation.getCurrentPosition(function(pos){
+    state.locateOrigin={n:"目前位置",lat:pos.coords.latitude,lon:pos.coords.longitude};
+    $("locateState").textContent="已定位（"+(inTaiwan(pos.coords.latitude,pos.coords.longitude)?"台灣":"國外")+"）";
+    if(state.method==="locate"&&scheduleAutoQuery(300))
+      setStatus("已取得目前位置，依步驟 1 開球時間查詢中…");
+    else setStatus("已取得目前位置，選好步驟 1 的開球時間後按查詢。");
+  },function(){
+    $("locateState").textContent="定位未成功";
+    if(auto) locateFallback();
+    else setStatus('<span class="warn">定位未成功</span> 不開定位也能用：改選地區排名或國外地點，輸入地名即可。');
+  },{timeout:10000,maximumAge:300000});
+}
+function locateFallback(){
+  if(state.method!=="locate") return;
+  state.pendingWarn='<span class="warn">定位未成功</span> 先用台北市查，可改選出發地。';
+  var btn=$("methodRegion");
+  if(btn) btn.click(); /* 切到地區排名（setMethod 會清狀態，pendingWarn 保留到查詢結果） */
+  query();
+}
+
+/* ---------- 球場候選 ---------- */
+/* Overpass 查詢：多備援站錯峰啟動（每 9 秒未回應就啟動下一站，先成功者勝），
+   單站失敗立即換下一站；全部失敗才報錯。免費服務忙碌/限流時不用使用者重按。 */
+function overpassHedged(q){
+  return new Promise(function(resolve,reject){
+    var started=0, failures=0, settled=false;
+    function launch(){
+      if(settled||started>=OVERPASS.length) return;
+      var url=OVERPASS[started++];
+      fetchTimeout(url,{method:"POST",
+        headers:{"Content-Type":"application/x-www-form-urlencoded"},
+        body:"data="+encodeURIComponent(q)},28000)
+        .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
+        .then(function(d){ if(!settled){ settled=true; resolve(d); } })
+        .catch(function(){
+          failures++;
+          if(settled) return;
+          if(started<OVERPASS.length) launch();
+          else if(failures>=started) reject(new Error("overpass"));
+        });
+      if(started<OVERPASS.length)
+        setTimeout(function(){ if(!settled) launch(); },9000);
+    }
+    launch();
+  });
+}
+function scanOverpass(origin){
+  var lat=blur(origin.lat), lon=blur(origin.lon);
+  var key="golf-scan-"+lat+","+lon;
+  var cached=cacheGet(key,7*24*3600*1000);
+  if(cached&&cached.fresh&&cached.data&&cached.data.length)
+    return Promise.resolve({courses:cached.data,cachedAt:cached.t});
+  /* 查詢語法保持最簡：舊版加 ["golf"!="driving_range"] 等否定條件會讓主站
+     逾時（2026-12-24 古晉實測逾 35 秒無回應，簡化後約 6-10 秒回 6 座），
+     練習場/迷你球場改在前端依 tags 過濾 */
+  var q='[out:json][timeout:25];nwr["leisure"="golf_course"](around:60000,'+lat+','+lon+');out center tags;';
+  return overpassHedged(q).then(function(d){
+    var out=[];
+    (d.elements||[]).forEach(function(e){
+      var t=e.tags||{};
+      if(t.golf==="driving_range"||t.golf==="miniature") return;
+      var name=t["name:zh"]||t["name:en"]||t.name||"";
+      var orig=t.name||"";
+      if(!name) return;
+      if(/練習場|driving range|miniature|mini golf|putt/i.test(name+" "+orig)) return;
+      var la=e.lat!=null?e.lat:(e.center&&e.center.lat);
+      var lo=e.lon!=null?e.lon:(e.center&&e.center.lon);
+      if(la==null||lo==null) return;
+      /* 同名且相距 3 公里內視為同一球場（OSM 常拆成多個區塊），只留一座 */
+      for(var i=0;i<out.length;i++){
+        if(out[i].n===name&&haversine(out[i].lat,out[i].lon,la,lo)<3) return;
+      }
+      out.push({n:name,c:(orig&&orig!==name)?orig:"OSM 掃描",lat:la,lon:lo,
+        w:t.website||t["contact:website"]||"",osm:true});
+    });
+    if(out.length) cacheSet(key,out);
+    return {courses:out,cachedAt:Date.now()};
+  }).catch(function(e){
+    if(cached&&cached.data&&cached.data.length)
+      return {courses:cached.data,cachedAt:cached.t,stale:true};
+    throw e;
+  });
+}
+/* 車程：一次 table 查詢算全部候選（舊版每座球場各打一次、15 次平行請求，
+   免費路線服務容易限流/逾時）；結果依出發地（模糊化）快取 7 天，失敗退回直線估算 */
+function driveAll(origin,courses){
+  var straight=courses.map(function(c){ return haversine(origin.lat,origin.lon,c.lat,c.lon); });
+  var fallback=courses.map(function(c,i){
+    return {min:straight[i]*1.4/45*60,method:"直線估算",km:straight[i]};
+  });
+  var key="golf-drive-"+blur(origin.lat)+","+blur(origin.lon)+"|"+
+    courses.map(function(c){return c.lat+","+c.lon;}).join(";");
+  var cached=cacheGet(key,7*24*3600*1000);
+  if(cached&&cached.fresh&&cached.data&&cached.data.length===courses.length)
+    return Promise.resolve(cached.data);
+  var coords=blur(origin.lon)+","+blur(origin.lat)+";"+
+    courses.map(function(c){return c.lon+","+c.lat;}).join(";");
+  var url="https://router.project-osrm.org/table/v1/driving/"+coords+
+    "?sources=0&annotations=duration,distance";
+  return fetchTimeout(url,{},12000).then(function(r){
+    if(!r.ok) throw new Error(r.status); return r.json();
+  }).then(function(d){
+    var dur=d&&d.durations&&d.durations[0], dist=d&&d.distances&&d.distances[0];
+    if(!dur) return fallback;
+    var out=courses.map(function(c,i){
+      if(dur[i+1]==null) return fallback[i];
+      return {min:dur[i+1]/60,method:"路線估算",
+        km:(dist&&dist[i+1]!=null?dist[i+1]/1000:straight[i]),straight:straight[i]};
+    });
+    cacheSet(key,out);
+    return out;
+  }).catch(function(){ return fallback; });
+}
+/* ---------- 天氣與評分 ---------- */
+function hourScore(prob,precip,wind,apparent,code){
+  var s=100;
+  if(prob!=null) s-=Math.min(45,Math.max(0,prob-10)*0.55);
+  else if(precip!=null&&precip>=0.1) s-=22;
+  if(precip!=null) s-=Math.min(30,precip*18);
+  if(wind!=null) s-=Math.min(25,Math.max(0,wind-15)*1.1);
+  if(apparent!=null){
+    if(apparent>32) s-=Math.min(15,(apparent-32)*2.5);
+    else if(apparent<8) s-=Math.min(15,(8-apparent)*2);
+  }
+  if(code!=null&&code>=95) s=Math.min(s,25);
+  return Math.max(0,Math.min(100,s));
+}
+/* 天氣查詢（2026-12-24 修「別人查不到」）：舊版用 forecast_days 從今天抓到開球日
+   （查 6 天後＝一次抓 15 座×4 模型×8 天），且快取鍵含開球小時，改時間就整批重抓；
+   分享給別人時對方沒有快取、又常在手機電信共用 IP 下，免費服務很容易回 429 限流，
+   畫面只顯示查詢失敗。改法：只抓開球當天（跨午夜加隔天）、快取以日期為鍵
+   （同日改時間直接用快取）、失敗自動退避重試、仍失敗改小批分段抓。 */
+function wxDateStr(d){
+  return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+}
+function fetchWeather(courses,tee,onRetry){
+  var startD=wxDateStr(tee);
+  var endD=wxDateStr(new Date(tee.getTime()+4.5*3600*1000));
+  var lats=courses.map(function(c){return c.lat;}).join(",");
+  var lons=courses.map(function(c){return c.lon;}).join(",");
+  var key="golf-wx2-"+lats+"|"+lons+"|"+startD;
+  var cached=cacheGet(key,45*60*1000);
+  if(cached&&cached.fresh) return Promise.resolve({data:cached.data,cachedAt:cached.t});
+  function attempt(list){
+    var la=list.map(function(c){return c.lat;}).join(",");
+    var lo=list.map(function(c){return c.lon;}).join(",");
+    var url="https://api.open-meteo.com/v1/forecast?latitude="+la+"&longitude="+lo+
+      "&hourly=precipitation_probability,precipitation,wind_speed_10m,temperature_2m,apparent_temperature,weather_code"+
+      "&models="+MODELS.map(function(m){return m.id;}).join(",")+
+      "&timezone=auto&start_date="+startD+"&end_date="+endD;
+    return fetchTimeout(url,{},20000).then(function(r){
+      if(!r.ok){ var e=new Error("weather"); e.status=r.status; throw e; }
+      return r.json();
+    });
+  }
+  /* 2026-12-24 再修「別人一樣網路不通」：上一版整批失敗後連續重試 3 次再分批，
+     反而把免費服務的限流額度燒得更快，公開連結使用者（無快取、電信共用 IP）
+     仍整頁失敗。改法：①一開始就 5 座一批平行抓、只抓一次不重試風暴，
+     成功幾批就先顯示幾批（部分結果也比整頁失敗好）；
+     ②全部失敗時自動改抓挪威氣象局 MET Norway 備援（免金鑰、不同服務商，
+     不受 Open-Meteo 限流影響），單一來源會在畫面明示，不冒充四模型。 */
+  var chunks=[];
+  for(var i=0;i<courses.length;i+=5) chunks.push(courses.slice(i,i+5));
+  var firstErr=null;
+  return Promise.all(chunks.map(function(ch){
+    return attempt(ch).then(function(d){ return Array.isArray(d)?d:[d]; },
+      function(e){ if(!firstErr) firstErr=e; return null; });
+  })).then(function(parts){
+    var out=[], ok=0;
+    parts.forEach(function(p,ci){
+      if(p){ ok+=p.length; p.forEach(function(x){ out.push(x); }); }
+      else chunks[ci].forEach(function(){ out.push(null); });
+    });
+    if(ok===courses.length){
+      cacheSet(key,out);
+      return {data:out,cachedAt:Date.now()};
+    }
+    if(ok>0) return {data:out,cachedAt:Date.now(),partial:courses.length-ok};
+    if(cached) return {data:cached.data,cachedAt:cached.t,stale:true};
+    if(onRetry) onRetry(firstErr);
+    return fetchWeatherMet(courses,tee).then(function(met){
+      var mok=met.filter(function(x){return !!x;}).length;
+      if(!mok) throw firstErr||new Error("weather");
+      return {data:met,cachedAt:Date.now(),source:"met",
+        partial:mok<courses.length?courses.length-mok:0};
+    },function(){ throw firstErr||new Error("weather"); });
+  });
+}
+/* 備援：MET Norway locationforecast compact（CC BY 4.0）。
+   逐座抓、5 座一批依序；時間為 UTC，轉成使用者裝置當地時間逐小時格點
+   （遠期資料為 6 小時一筆，雨量以 next_6_hours 平均攤到每小時）。
+   compact 無降雨機率，機率欄留空明示，不補假數字。 */
+function fetchWeatherMet(courses,tee){
+  var metKey="golf-wx-met-"+courses.map(function(c){return c.lat+","+c.lon;}).join(";")+
+    "|"+wxDateStr(tee);
+  var mc=cacheGet(metKey,30*60*1000);
+  if(mc&&mc.fresh&&mc.data&&mc.data.length===courses.length)
+    return Promise.resolve(mc.data);
+  function one(c){
+    var url="https://api.met.no/weatherapi/locationforecast/2.0/compact?lat="+
+      c.lat+"&lon="+c.lon;
+    return fetchTimeout(url,{},15000).then(function(r){
+      if(!r.ok) throw new Error("met "+r.status);
+      return r.json();
+    }).then(function(d){
+      var ts=(d&&d.properties&&d.properties.timeseries)||[];
+      if(!ts.length) return null;
+      var byHour={};
+      ts.forEach(function(e){
+        var dt=new Date(e.time);
+        var k=dt.getFullYear()+"-"+pad(dt.getMonth()+1)+"-"+pad(dt.getDate())+
+          "T"+pad(dt.getHours())+":00";
+        var det=(e.data&&e.data.instant&&e.data.instant.details)||{};
+        var n1=e.data&&e.data.next_1_hours, n6=e.data&&e.data.next_6_hours;
+        var precip=null;
+        if(n1&&n1.details&&n1.details.precipitation_amount!=null)
+          precip=n1.details.precipitation_amount;
+        else if(n6&&n6.details&&n6.details.precipitation_amount!=null)
+          precip=n6.details.precipitation_amount/6;
+        var sym=((n1&&n1.summary&&n1.summary.symbol_code)||
+                 (n6&&n6.summary&&n6.summary.symbol_code)||"");
+        byHour[k]={
+          temp:det.air_temperature!=null?det.air_temperature:null,
+          wind:det.wind_speed!=null?det.wind_speed*3.6:null,
+          precip:precip,
+          code:sym.indexOf("thunder")>=0?95:(sym.indexOf("rain")>=0?61:0)};
+      });
+      var times=[],prob=[],prec=[],wind=[],temp=[],app=[],code=[];
+      var base=new Date(tee.getFullYear(),tee.getMonth(),tee.getDate());
+      var last=null;
+      for(var h=0;h<48;h++){
+        var dt2=new Date(base.getTime()+h*3600*1000);
+        var k2=dt2.getFullYear()+"-"+pad(dt2.getMonth()+1)+"-"+pad(dt2.getDate())+
+          "T"+pad(dt2.getHours())+":00";
+        if(byHour[k2]) last=byHour[k2];
+        if(!last) continue;
+        times.push(k2); prob.push(null); prec.push(last.precip);
+        wind.push(last.wind); temp.push(last.temp); app.push(last.temp);
+        code.push(last.code);
+      }
+      if(!times.length) return null;
+      var hourly={time:times};
+      hourly.precipitation_probability_metno=prob;
+      hourly.precipitation_metno=prec;
+      hourly.wind_speed_10m_metno=wind;
+      hourly.temperature_2m_metno=temp;
+      hourly.apparent_temperature_metno=app;
+      hourly.weather_code_metno=code;
+      return {hourly:hourly,timezone:"",
+        models:[{id:"metno",label:"挪威 MET（備援）"}]};
+    }).catch(function(){ return null; });
+  }
+  var out=new Array(courses.length);
+  var chain=Promise.resolve();
+  for(var i=0;i<courses.length;i+=5){
+    (function(start){
+      chain=chain.then(function(){
+        return Promise.all(courses.slice(start,start+5).map(function(c,j){
+          return one(c).then(function(x){ out[start+j]=x; });
+        }));
+      });
+    })(i);
+  }
+  return chain.then(function(){
+    if(out.some(function(x){return !!x;})) cacheSet(metKey,out);
+    return out;
+  });
+}
+function wxFailText(e){
+  if(e&&e.status===429) return "免費氣象服務限流（429），備援來源也無回應";
+  if(e&&e.status) return "免費氣象服務回應 "+e.status+"，備援來源也無回應";
+  return "網路或免費服務忙碌，備援來源也無回應";
+}
+function analyse(course,wx,tee){
+  var models=wx.models||MODELS;
+  var hourly=wx.hourly||{}, times=hourly.time||[];
+  var teeStr=tee.getFullYear()+"-"+pad(tee.getMonth()+1)+"-"+pad(tee.getDate())+"T"+pad(tee.getHours())+":00";
+  var start=times.indexOf(teeStr);
+  if(start<0){
+    for(var i=0;i<times.length;i++){ if(times[i]>=teeStr){ start=i; break; } }
+  }
+  if(start<0||start>=times.length) return null;
+  var slots=[];
+  for(var s=0;s<5;s++){
+    var idx=start+s; if(idx>=times.length) break;
+    var weight=s===0?(60-tee.getMinutes())/60:(s===4?Math.max(0.1,(tee.getMinutes()+30)/60-0.5+0.5):1);
+    weight=Math.min(1,Math.max(0.15,weight));
+    var perModel=models.map(function(m){
+      var g=function(v){ var a=hourly[v+"_"+m.id]; return a?a[idx]:null; };
+      var prob=g("precipitation_probability"),precip=g("precipitation"),
+          wind=g("wind_speed_10m"),temp=g("temperature_2m"),
+          app=g("apparent_temperature"),code=g("weather_code");
+      return {label:m.label,prob:prob,precip:precip,wind:wind,temp:temp,app:app,code:code,
+        score:hourScore(prob,precip,wind,app,code)};
+    });
+    slots.push({time:times[idx],weight:weight,perModel:perModel,
+      probMed:median(perModel.map(function(x){return x.prob;})),
+      probMin:minOf(perModel.map(function(x){return x.prob;})),
+      probMax:maxOf(perModel.map(function(x){return x.prob;})),
+      precipMed:median(perModel.map(function(x){return x.precip;})),
+      windMed:median(perModel.map(function(x){return x.wind;})),
+      tempMed:median(perModel.map(function(x){return x.temp;})),
+      scoreMed:median(perModel.map(function(x){return x.score;})),
+      thunder:perModel.some(function(x){return x.code!=null&&x.code>=95;})});
+  }
+  if(!slots.length) return null;
+  var wSum=slots.reduce(function(a,s){return a+s.weight;},0);
+  var wAvg=slots.reduce(function(a,s){return a+s.scoreMed*s.weight;},0)/wSum;
+  var worst=Math.min.apply(null,slots.map(function(s){return s.scoreMed;}));
+  var score=wAvg*0.55+worst*0.45;
+  var modelScores=models.map(function(m,mi){
+    var a=slots.reduce(function(acc,s){return acc+s.perModel[mi].score*s.weight;},0)/wSum;
+    var w=Math.min.apply(null,slots.map(function(s){return s.perModel[mi].score;}));
+    var probs=slots.map(function(s){return s.perModel[mi].prob;});
+    return {label:m.label,score:a*0.55+w*0.45,
+      probPeak:maxOf(probs),hasProb:probs.some(function(v){return v!=null;}),
+      precipTotal:slots.reduce(function(acc,s){return acc+(s.perModel[mi].precip||0)*s.weight;},0),
+      windMax:maxOf(slots.map(function(s){return s.perModel[mi].wind;})),
+      rainVote:slots.some(function(s){return s.perModel[mi].precip!=null&&s.perModel[mi].precip>=0.1;})};
+  });
+  var ms=modelScores.map(function(x){return x.score;});
+  var dispersion=(maxOf(ms)-minOf(ms))||0;
+  var conservative=Math.max(0,score-Math.min(15,dispersion*0.35));
+  var ranges=slots.map(function(s){
+    return (s.probMax!=null&&s.probMin!=null)?(s.probMax-s.probMin):null;
+  }).filter(function(v){return v!=null;});
+  var avgRange=ranges.length?ranges.reduce(function(a,b){return a+b;},0)/ranges.length:null;
+  var consensus=models.length<2?"單一來源"
+    :(avgRange==null?"中":(avgRange<=15?"高":(avgRange<=35?"中":"低")));
+  var votes=modelScores.filter(function(x){return x.rainVote;}).length;
+  return {slots:slots,score:score,conservative:conservative,modelScores:modelScores,
+    consensus:consensus,avgRange:avgRange,votes:votes,
+    probPeakMed:maxOf(slots.map(function(s){return s.probMed;})),
+    probPeakMin:minOf(modelScores.map(function(x){return x.probPeak;})),
+    probPeakMax:maxOf(modelScores.map(function(x){return x.probPeak;})),
+    precipMed:median(modelScores.map(function(x){return x.precipTotal;})),
+    precipMin:minOf(modelScores.map(function(x){return x.precipTotal;})),
+    precipMax:maxOf(modelScores.map(function(x){return x.precipTotal;})),
+    windMaxMed:median(modelScores.map(function(x){return x.windMax;})),
+    windMaxMin:minOf(modelScores.map(function(x){return x.windMax;})),
+    windMaxMax:maxOf(modelScores.map(function(x){return x.windMax;})),
+    tempMin:minOf(slots.map(function(s){return s.tempMed;})),
+    tempMax:maxOf(slots.map(function(s){return s.tempMed;})),
+    thunder:slots.some(function(s){return s.thunder;}),
+    tz:wx.timezone||""};
+}
+function pad(n){ return (n<10?"0":"")+n; }
+/* 結果對應的開球時段標示：讓使用者一眼確認結果是不是用剛改的時間算的 */
+function teeStamp(tee){
+  var end=new Date(tee.getTime()+4.5*3600*1000);
+  return (tee.getMonth()+1)+"/"+tee.getDate()+"（"+WEEKDAY1[tee.getDay()]+"）"+
+    pad(tee.getHours())+":"+pad(tee.getMinutes())+" 開球・評估至 "+
+    pad(end.getHours())+":"+pad(end.getMinutes());
+}
+function safeUrl(u){
+  if(!u) return "";
+  try{ var p=new URL(u); return (p.protocol==="http:"||p.protocol==="https:")?u:""; }
+  catch(e){ return ""; }
+}
+
+/* ---------- 呈現 ---------- */
+/* 白話結論＋一句原因：列表球場名下方與展開後分數旁共用同一句，
+   原因依雷暴＞降雨（附時段）＞風＞氣溫＞模型不一致的順序挑最要緊的一個 */
+function plainVerdict(a){
+  var s=a.conservative;
+  var head=s>=80?"非常適合打":(s>=60?"適合打":(s>=40?"勉強能打":"不建議打"));
+  var cls=s>=60?"plain-good":(s>=40?"plain-mid":"plain-bad");
+  if(a.thunder) return {text:"不建議打・有雷暴訊號，先看球場公告",cls:"plain-bad"};
+  var prob=a.probPeakMed, precip=a.precipMed, wind=a.windMaxMed;
+  var reason="";
+  if(prob!=null&&prob>=30||precip!=null&&precip>=1){
+    var worst=null;
+    a.slots.forEach(function(sl){
+      var v=sl.probMed!=null?sl.probMed:(sl.precipMed!=null?sl.precipMed*20:0);
+      if(!worst||v>worst.v) worst={v:v,hour:+sl.time.slice(11,13)};
+    });
+    var when=!worst?"":(worst.hour<10?"早上":(worst.hour<12?"上午":(worst.hour<17?"午後":"傍晚")));
+    if(prob!=null&&prob>=70||precip!=null&&precip>=5) reason=when+"很可能下雨";
+    else if(prob!=null&&prob>=50||precip!=null&&precip>=2) reason=when+"可能下雨";
+    else reason=when+"有機會下雨，記得帶雨衣";
+  }else if(wind!=null&&wind>=35) reason="風很大，球會飄";
+  else if(wind!=null&&wind>=28) reason="風偏大";
+  else if(a.tempMax!=null&&a.tempMax>=34) reason="很熱，注意補水";
+  else if(a.tempMax!=null&&a.tempMax>=32) reason="天氣偏熱";
+  else if(a.tempMin!=null&&a.tempMin<=10) reason="偏冷，多穿一點";
+  else if(a.consensus==="低") reason="天氣還不確定，出發前再確認";
+  else if(s<60) reason="條件不理想，出發前再確認";
+  else reason="不太會下雨，風也不大";
+  return {text:head+"・"+reason,cls:cls};
+}
+function scoreClass(s){ return s>=60?"s-good":(s>=40?"s-mid":"s-bad"); }
+/* 適打四等 Q 版圖示：80+ 非常適合、60–79 適合、40–59 勉強、<40 不適合 */
+function fitTier(s){
+  if(s>=80) return {cls:"fit-best",label:"非常適合"};
+  if(s>=60) return {cls:"fit-good",label:"適合"};
+  if(s>=40) return {cls:"fit-mid",label:"勉強"};
+  return {cls:"fit-bad",label:"不適合"};
+}
+function fitSvg(cls){
+  if(cls==="fit-best") return '<svg viewBox="0 0 48 48" aria-hidden="true">'+
+    '<g stroke="#f0a832" stroke-width="3" stroke-linecap="round">'+
+    '<path d="M24 3v5M24 40v5M3 24h5M40 24h5M9 9l3.5 3.5M35.5 35.5L39 39M39 9l-3.5 3.5M12.5 35.5L9 39"/></g>'+
+    '<circle cx="24" cy="24" r="12" fill="#ffd54d" stroke="#f0a832" stroke-width="2"/>'+
+    '<circle cx="20" cy="23" r="1.9" fill="#7a4a00"/><circle cx="28" cy="23" r="1.9" fill="#7a4a00"/>'+
+    '<path d="M19 27.5Q24 32 29 27.5" fill="none" stroke="#7a4a00" stroke-width="2.2" stroke-linecap="round"/>'+
+    '<ellipse cx="16.8" cy="27" rx="2.4" ry="1.5" fill="#ff9e7d" opacity=".75"/>'+
+    '<ellipse cx="31.2" cy="27" rx="2.4" ry="1.5" fill="#ff9e7d" opacity=".75"/></svg>';
+  if(cls==="fit-good") return '<svg viewBox="0 0 48 48" aria-hidden="true">'+
+    '<path d="M24 9Q23 3 17 2.5Q18 8.5 24 9Z" fill="#2e8b4f"/>'+
+    '<path d="M24 9Q25 3 31 2.5Q30 8.5 24 9Z" fill="#43a95c"/>'+
+    '<circle cx="24" cy="26" r="16" fill="#8fd694" stroke="#2e8b4f" stroke-width="2"/>'+
+    '<circle cx="18.5" cy="24.5" r="2" fill="#14532d"/><circle cx="29.5" cy="24.5" r="2" fill="#14532d"/>'+
+    '<path d="M18 29Q24 34.5 30 29" fill="none" stroke="#14532d" stroke-width="2.4" stroke-linecap="round"/>'+
+    '<ellipse cx="14.8" cy="28.5" rx="2.6" ry="1.6" fill="#ff9e7d" opacity=".7"/>'+
+    '<ellipse cx="33.2" cy="28.5" rx="2.6" ry="1.6" fill="#ff9e7d" opacity=".7"/></svg>';
+  if(cls==="fit-mid") return '<svg viewBox="0 0 48 48" aria-hidden="true">'+
+    '<path d="M14 37a8 8 0 1 1 1.8-15.8A10.5 10.5 0 0 1 36 24a7.5 7.5 0 0 1-1.5 13Z" '+
+    'fill="#d7e4ec" stroke="#8aa5b5" stroke-width="2" stroke-linejoin="round"/>'+
+    '<circle cx="20" cy="28" r="1.9" fill="#45606f"/><circle cx="28.5" cy="28" r="1.9" fill="#45606f"/>'+
+    '<path d="M20.5 33h7.5" stroke="#45606f" stroke-width="2.2" stroke-linecap="round"/></svg>';
+  return '<svg viewBox="0 0 48 48" aria-hidden="true">'+
+    '<path d="M14 33a8 8 0 1 1 1.8-15.8A10.5 10.5 0 0 1 36 20a7.5 7.5 0 0 1-1.5 13Z" '+
+    'fill="#b3c4d4" stroke="#6f8aa3" stroke-width="2" stroke-linejoin="round"/>'+
+    '<path d="M17.5 24.5q2-2 4 0M27 24.5q2-2 4 0" fill="none" stroke="#33506b" stroke-width="2.1" stroke-linecap="round"/>'+
+    '<path d="M20 30.5Q24.2 27 28.5 30.5" fill="none" stroke="#33506b" stroke-width="2.2" stroke-linecap="round"/>'+
+    '<g stroke="#4a90d9" stroke-width="2.6" stroke-linecap="round">'+
+    '<path d="M16 38l-1.8 4.5M24.5 38l-1.8 4.5M33 38l-1.8 4.5"/></g></svg>';
+}
+function fitHtml(s){
+  var t=fitTier(s);
+  return '<span class="fit '+t.cls+'" role="img" aria-label="'+t.label+'，適打 '+fmt(s)+' 分">'+
+    fitSvg(t.cls)+'<span class="flabel">'+t.label+" "+fmt(s)+"</span></span>";
+}
+function driveText(d){
+  var lo=Math.max(5,Math.round(d.min*0.9/5)*5), hi=Math.round(d.min*1.2/5)*5;
+  if(hi<=lo) hi=lo+5;
+  return "約 "+lo+"–"+hi+" 分鐘車程";
+}
+
+function money(v){ return "NT$"+Number(v).toLocaleString("en-US"); }
+function hm(s){ var p=s.split(":"); return (+p[0])*60+(+p[1]); }
+function slotMatch(name,tee){
+  var s=SLOTS[name]; if(!s||!tee) return null;
+  var mins=tee.getHours()*60+tee.getMinutes();
+  var ds=tee.getFullYear()+"-"+pad(tee.getMonth()+1)+"-"+pad(tee.getDate());
+  var best=null;
+  s.list.forEach(function(r){
+    if(r.days.indexOf(tee.getDay())<0) return;
+    if(r.months&&r.months.indexOf(tee.getMonth()+1)<0) return;
+    if(r.before&&mins>=hm(r.before)) return;
+    if(r.after&&mins<hm(r.after)) return;
+    if(r.from&&ds<r.from) return;
+    if(r.until&&ds>r.until) return;
+    if(!best||r.price<best.price) best=r;
+  });
+  return best?{rule:best,src:s}:null;
+}
+/* 國外熱門地點訪客價（B 方案，靜態收錄）：古晉、亞庇、檳城、清邁、沖繩、大阪、德島
+   主要球場逐座查官網訪客價，2026-12-24 查證；原幣別、每人 18 洞。
+   wd/we=平日/假日金額，wt/wet=金額文字（起價/區間/時段）；兩者皆無=官網無固定價，
+   顯示尚未查證並附官網連結，不猜價。k=比對關鍵字（中英日文名，OSM 掃描名稱比對用）。
+   日本 PGM/Accordia 等依日期方案定價者不列固定金額；泰國多不分平假日、依季節/時段。 */
+var FOREIGN_FEES=[
+/* 古晉 Kuching (RM) */
+{p:"古晉",k:["kelabgolfsarawak","sarawakgolf","砂拉越高爾夫"],cur:"RM",wd:216,we:270,n:"訪客果嶺費；含費項目官網未確認（官網費用頁無法讀取），次要來源指僅果嶺費，球車、保險、桿弟另計，訂場前請向球場確認",u:"https://kgswak.com/buggy-and-golfing-fees/"},
+{p:"古晉",k:["samarahan","三馬拉漢"],cur:"RM",wd:115,we:180,n:"果嶺費（雙人共車計價；單人平日 RM105／假日 RM170），含 8% SST；球車另計 RM60–110、保險 RM7、桿弟 RM100（選配）",u:"https://www.samarahancc.com/golfing-fees/"},
+{p:"古晉",k:["damai","達邁"],cur:"RM",wd:168,we:188,n:"訪客價含雙人共用球車，另加 8% SST；每日保險必買（金額未公告）、桿弟需前一天預約（價格未公告）；2024-01-01 起價目，假日需差點證明",u:"https://damaigolf.com/rates-promotions/"},
+/* 亞庇 Kota Kinabalu (RM) */
+{p:"亞庇",k:["suteraharbour"],cur:"RM",wt:"RM470–495",wet:"RM605–640",n:"散客價依季節：2026 年 1–3 月旺季平日 RM495／假日 RM640，4–11 月平日 RM470／假日 RM605，12 月未列；含果嶺、球車、保險與 8% 稅，桿弟另計",u:"http://www.suteraharbour.com/wp-content/uploads/sites/122/2026/01/Golf-Tariff-Walk-in-Guest-2026.pdf"},
+{p:"亞庇",k:["dalitbay"],cur:"RM",wd:510,we:510,n:"不分平假日，含果嶺、雙人共用球車、保險；桿弟必請，RM150／位桿弟（最多 2 人共用）另計",u:"https://www.dalitbaygolf.com.my/rates-and-reservation.html"},
+{p:"亞庇",k:["nexus","karambunai"],n:"官網未公開固定訪客價（價格似在圖檔），尚未查證，請由官網確認",u:"https://nexusresort.com/en/golf/"},
+{p:"亞庇",k:["sabahgolf"],n:"官網僅公告互惠球員規則（會員卡、介紹信、預約），未公開訪客金額，尚未查證",u:"https://sgccsabah.com/golfing-rate/"},
+/* 檳城 Penang (RM) */
+{p:"檳城",k:["bukitjawi"],cur:"RM",wd:185,we:225,n:"僅果嶺費，未含 8% 稅；球車 RM170／部、保險 RM5／人必買、桿弟必請 RM86.40／位（視供應）另計",u:"http://www.bukitjawi.com.my/golf_fees.htm"},
+{p:"檳城",k:["penanggolfresort"],cur:"RM",wt:"RM110起",wet:"RM190起",n:"官網公告起價（全週 RM110–225），含費項目官網未註明，訂場時確認球車/桿弟是否另計",u:"https://penanggolfresort.com/"},
+{p:"檳城",k:["penanggolfclub"],n:"官網未公開訪客金額，尚未查證；訪客需預約並備差點證明",u:"https://penanggolfclub.com.my/"},
+{p:"檳城",k:["mountainview"],n:"官網未公開訪客金額，尚未查證，請由官網確認",u:"https://www.mountainviewgolf.com.my/"},
+{p:"檳城",k:["kulim"],n:"官網未查得固定訪客價，尚未查證，請由官網確認",u:"http://www2.kulimgolf.com.my/"},
+{p:"檳城",k:["cintasayang"],n:"官網未公開訪客金額，尚未查證，請由官網確認",u:"https://cintasayangresort.com/"},
+/* 清邁 Chiang Mai (THB，不分平假日，旺季價，桿弟小費另計) */
+{p:"清邁",k:["alpine"],cur:"THB",wd:6500,we:6500,n:"訪客套裝含果嶺、桿弟、球車；不分平假日，旺季價，桿弟小費另計；官網季節日期標示不一致，訂場前確認",u:"https://www.alpinegolfresort.com/golf-package/"},
+{p:"清邁",k:["maejo"],cur:"THB",wd:4700,we:4700,n:"2026-11 至 2027-03 套裝含果嶺 3,500＋桿弟 400＋球車 800；桿弟必請、旺季球車必租（一人一車），小費另計",u:"https://maejogolfclub.com/promotion/your-chiang-mai-golf-getaway/"},
+{p:"清邁",k:["northhill"],cur:"THB",wd:4400,we:4400,n:"日場含果嶺 3,500＋桿弟 300＋球車 600；夜場全包 THB2,800；球車桿弟必請（一人一車），小費另計",u:"https://www.northhillchiangmai.com/en/play/529/fee-amp-service"},
+{p:"清邁",k:["royalchiangmai"],cur:"THB",wd:3850,we:3850,n:"含果嶺 2,800＋桿弟 350（一對一）＋單人球車 700，含 7% VAT；不分平假日，小費另計",u:"https://www.royalchiangmai.com/golf_rate.php"},
+{p:"清邁",k:["gassanpanorama"],cur:"THB",wt:"THB4,410（上午）",wet:"THB4,410（上午）",n:"2026-11 至 2027-03 訪客優惠：上午果嶺 3,360＋桿弟 300＋球車 750；下午果嶺 2,730，合計 THB3,780；小費另計",u:"https://www.gassangolf.com/gassan-panorama/en/promotion-event/detail/495/gassan-panorama-golf-club-visitor-rate-green-season-2026"},
+{p:"清邁",k:["gassanlegacy"],cur:"THB",wt:"THB4,620（上午）",wet:"THB4,620（上午）",n:"2026-11 至 2027-03 訪客優惠：上午果嶺 3,570＋桿弟 300＋球車 750；下午果嶺 3,150，合計 THB4,200；小費另計",u:"https://www.gassangolf.com/gassan-legacy/en/promotion-event/detail/492/gassan-legacy-golf-club-visitor-rate-green-season-2026"},
+{p:"清邁",k:["chiangmaihighlands","highlands"],n:"官網確認桿弟 THB400、球車 THB750、含稅，但果嶺費金額在圖檔且次要來源不一致，總額尚未查證",u:"https://chiangmaihighlands.com/golf/index.php/rates"},
+{p:"清邁",k:["gassankhuntan"],n:"官網頁面仍為上一季外國訪客價，本季固定價尚未查證，請由官網確認",u:"https://www.gassangolf.com/gassan-khuntan/en/golf-courses"},
+{p:"清邁",k:["summitgreenvalley","greenvalley"],n:"官網未公告標準訪客價（僅促銷），尚未查證，請由官網確認",u:"http://www.summitgreenvalley.com/"},
+{p:"清邁",k:["hariphunchai"],n:"9 洞球場，未查得官網固定價，尚未查證"},
+{p:"清邁",k:["artitaya","goldcanyon"],n:"未查得官網固定價，尚未查證"},
+/* 沖繩 Okinawa (JPY) */
+{p:"沖繩",k:["琉球ゴルフ","ryukyugolf"],cur:"¥",wd:56535,we:59065,n:"海外居民訪客價，含稅、含桿弟；日本居民平日 ¥37,285／假日 ¥40,585（需身分證明）。外國訪客試行受理 2026-10 至 2027-03，平時需會員陪同；2 人組另加 ¥22,000／人",u:"https://www.ryukyugolf.com/info/183/"},
+{p:"沖繩",k:["守礼","shurei"],cur:"¥",wd:10300,we:14800,n:"自助（無桿弟）價，含消費稅、球場利用稅與聯盟費",u:"https://www.shurei-cc.com/information/price/"},
+{p:"沖繩",k:["美らオーチャード","churaorchard"],cur:"¥",wd:15010,we:20510,n:"11–3 月自助價；含桿弟平日 ¥18,310／假日 ¥23,810。4–10 月自助平日 ¥13,910／假日 ¥19,410；3 人組、2 人組另有加價，實際依預約日期方案",u:"https://www.jgmgroup.co.jp/churaorchard/charge/"},
+{p:"沖繩",k:["アッタテラス","attaterrace"],cur:"¥",wt:"¥24,960（11–12月）",wet:"¥29,910（11–12月）",n:"四人一組每人，含果嶺、球車、稅費；季節價：2027 年 1–2 月平日 ¥33,100／假日 ¥38,050，4–10 月平日 ¥20,010／假日 ¥24,960，年末年始假日 ¥43,000；3 人以下另加價",u:"https://www.terrace.co.jp/en/atta/greenfees/"},
+{p:"沖繩",k:["宜野座","ginoza"],cur:"¥",wd:17660,we:23500,n:"2026-12 至 2027-03 自助價（GPS 球車、通打）；2026-11 前平日 ¥12,960／假日 ¥17,700；3 人組、2 人組另有加價",u:"https://www.ginozacc.com/fee.html"},
+{p:"沖繩",k:["パームヒルズ","palmhills"],n:"官網依預約日期與方案定價，無固定訪客價，尚未查證，請由官網預約頁確認",u:"https://reserve.accordiagolf.com/golfCourse/okinawa/palmhills/detail"},
+{p:"沖繩",k:["サザンリンクス","southernlinks"],n:"官網依預約日期與方案定價，無固定訪客價，尚未查證，請由官網確認",u:"https://www.accordiagolf.com/grand/southernlinks/price.php"},
+{p:"沖繩",k:["沖縄カントリー","okinawacountry"],n:"官網依預約日期與方案定價，無固定訪客價，尚未查證，請由官網預約頁確認",u:"https://reserve.accordiagolf.com/golfCourse/okinawa/okinawa/"},
+{p:"沖繩",k:["pgmゴルフリゾート沖縄","pgmgolfresortokinawa"],n:"官網依預約日期與方案定價（自助乘車），無固定訪客價，尚未查證，請由官網確認",u:"https://www.pacificgolf.co.jp/okinawa/information.asp"},
+{p:"沖繩",k:["那覇ゴルフ","nahagolf"],n:"未查得官網固定價，一般需會員陪同或介紹，尚未查證"},
+{p:"沖繩",k:["太陽ゴルフ","taiyogolf"],n:"美軍基地球場，需軍方身分證件訂場，一般訪客無法預約，金額不列"},
+/* 大阪 Osaka (JPY) */
+{p:"大阪",k:["枚方カントリー","hirakatacountry"],cur:"¥",wd:22890,we:31690,n:"需會員陪同或介紹；含果嶺、桿弟、球車、置物櫃與稅費（3–4 人組）",u:"https://www.hirakatagolf.co.jp/guide/"},
+{p:"大阪",k:["牧野パーク","makinopark"],cur:"¥",wd:6950,we:9950,n:"含午餐、手推車自助，含稅；平日週二/週五休閒日 ¥6,100（乘車、無會館服務）",u:"https://www.makinoparkg.jp/use-guidance/"},
+{p:"大阪",k:["阪奈","hanna"],cur:"¥",wt:"¥14,700（12月）",wet:"¥19,100（12月）",n:"訪客自助價（日本居民價）：12 月平日 ¥14,700／假日 ¥19,100，1–2 月平日 ¥12,100／假日 ¥16,500，含桿弟另加 ¥4,400；非日本居民價格未公開，需電話洽詢",u:"https://hanna.ne.jp/contents/charge/index.html"},
+{p:"大阪",k:["伏尾","fushio"],cur:"¥",wt:"¥15,500–17,500（12月）",wet:"¥19,500起（冬季）",n:"需會員陪同或介紹；自助價含球車與稅費。冬季（1–3 月中）平日 ¥14,500、週六 ¥19,500、週日 ¥21,500；含桿弟另加約 ¥3,300",u:"https://www.fushio.com/price.html"},
+{p:"大阪",k:["高槻カントリー","takatsuki"],cur:"¥",wt:"¥9,500（12月方案）",wet:"¥16,000（12月方案）",n:"官網方案價（自助＋午餐）：2026 年 12 月平日 ¥9,500／假日 ¥16,000，2027 年 1 月平日 ¥9,000；依日期方案變動，桿弟加價另計",u:"https://takatsukicc.jp/fp/price"},
+{p:"大阪",k:["大阪パブリック","osakapublic"],n:"官網依預約日期與方案定價，無固定訪客價，尚未查證，請由官網預約頁確認",u:"https://webpack2.jp/reserve/calendar/visitor/630502"},
+{p:"大阪",k:["枚方国際","hirakatakokusai"],n:"官網依預約日期與方案定價，無固定訪客價，尚未查證，請由官網確認",u:"https://booking.pacificgolf.co.jp/guide/88.html"},
+{p:"大阪",k:["くずは","kuzuha"],n:"官網依日期日曆定價，無固定訪客價，尚未查證，請由官網確認",u:"http://www.kuzuha-golf.co.jp/info.html"},
+{p:"大阪",k:["池田カントリー","ikedacountry"],n:"官網依預約日期與方案定價（自助 GPS 球車），無固定訪客價，尚未查證，請由官網確認",u:"https://booking.pacificgolf.co.jp/guide/171.html"},
+{p:"大阪",k:["茨木国際","ibarakikokusai"],n:"官網依預約日期與方案定價，無固定訪客價，尚未查證，請由官網確認",u:"https://www.pacificgolf.co.jp/ibaraki/price.asp"},
+{p:"大阪",k:["大阪ゴルフ","osakagolf"],n:"官網未查得固定訪客金額，一般需會員介紹，尚未查證",u:"https://nankaiosaka-golf.co.jp/info.html"},
+{p:"大阪",k:["泉ヶ丘","izumigaoka"],n:"官網價目表為圖檔未取得金額，尚未查證，請由官網確認",u:"https://izumigaoka-cc.com/playguide"},
+/* 德島 Tokushima (JPY) */
+{p:"德島",k:["吉野川","yoshinogawa"],cur:"¥",wd:9254,we:10937,n:"9 洞×2，含球車與稅費；桿弟另計 ¥2,420–5,500／人（依組別人數）",u:"http://yoshinogawa-golf.co.jp/price.html"},
+{p:"德島",k:["グランディ鳴門","grandeenaruto"],cur:"¥",wd:14665,we:20275,n:"四人一組自助價，含乘車與稅；含桿弟平日 ¥19,065／假日 ¥24,675",u:"https://www.rtg.jp/golf/g-naru/guide/"},
+{p:"德島",k:["鳴門カントリー","narutocountry"],cur:"¥",wd:8780,we:13770,n:"自助價，含球場利用稅與消費稅；2 人組、假日 3 人組球車另有加價",u:"https://narutocc.com/price/"},
+{p:"德島",k:["徳島カントリー","月の宮","tsukinomiya"],cur:"¥",wd:9540,we:13900,n:"自助價含稅；週六/假日 ¥13,900、週日 ¥15,960，含桿弟平日 ¥12,290。訪客訂場需會員介紹，假日自助需會員陪同",u:"http://www.tsukinomiya-golf.com/price/"},
+{p:"德島",k:["御所カントリー","gosho"],cur:"¥",wd:7190,we:8790,n:"自助價含稅，不含午餐（部分平日含餐方案 ¥7,300）",u:"https://www3.golfyoyaku.jp/rsv_sys/asan/gosho/mcalendar"},
+{p:"德島",k:["阿南カントリー","anancountry"],cur:"¥",wd:8969,we:12005,n:"自助價含稅與午餐（自助日除外）；官網價目為 2021 年修訂版，訂場前請確認",u:"https://www.anan-cc.jp/price"},
+{p:"德島",k:["タカガワ西","nishitokushima"],cur:"¥",wd:8250,we:11970,n:"四人組自助總額含稅費；平日 2–3 人組不加價，假日 2 人組另加 ¥1,100、3 人組 ¥440。次要來源有較新金額，訂場前請確認",u:"https://nishitokushima-gc.com/service/"},
+{p:"德島",k:["jクラシック","jclassic"],cur:"¥",wd:11930,we:21830,n:"自助價含稅與球場利用稅；桿弟 ¥3,300 起另計",u:"https://www.jclassic.jp/playplan"},
+{p:"德島",k:["サンピア","sunpia"],cur:"¥",wd:15980,we:25110,n:"含桿弟與球車、含稅；訪客 2 人組另加 ¥3,080／人",u:"http://www.sunpiagolf.jp/riyouryou.htm"},
+{p:"德島",k:["コートベール","コート・ベール","cotevert"],cur:"¥",wd:7980,wt:"¥7,980",wet:"¥11,445（週六/假日）",n:"2026-04-01 起自助價，含稅與午餐；週日金額未查得，2 人組球車另加 ¥1,100／人",u:"https://cvt.co.jp/wordpress/school/"},
+{p:"德島",k:["四国カントリー","穴吹","shikokucountry"],cur:"¥",wd:9365,we:16570,n:"自助價含稅費，不含餐飲與置物櫃；訪客預約原則需會員介紹",u:"https://shikoku-cc.co.jp/guide/"},
+{p:"德島",k:["眉山","bizan"],n:"官網依預約日期與方案定價，無固定訪客價，尚未查證，請由官網確認",u:"https://www.bizan-cc.com/"},
+{p:"德島",k:["タカガワ東","higashitokushima"],n:"官網依日期方案定價，固定訪客價未查得，尚未查證，請由官網確認",u:"https://higashitokushima-gc.com/"}
+];
+function normName(s){
+  return String(s||"").toLowerCase().replace(/[\s・･·.,'’\-_()（）/]/g,"");
+}
+function foreignFee(c){
+  var hay=normName(c.n)+"|"+normName(c.c);
+  for(var i=0;i<FOREIGN_FEES.length;i++){
+    var e=FOREIGN_FEES[i];
+    for(var j=0;j<e.k.length;j++){
+      if(hay.indexOf(normName(e.k[j]))>=0) return e;
+    }
+  }
+  return null;
+}
+function foreignFeeHtml(c,tee){
+  var e=foreignFee(c);
+  var head='<div class="fee"><h4>擊球金額（每人・18 洞・訪客價）</h4>';
+  if(!e){
+    return '<div class="fee none"><h4>擊球金額（每人・18 洞・訪客價）</h4>'+
+      '<div><b>擊球費尚未查證</b></div>'+
+      '<div class="fnote">已收錄熱門地點（古晉、亞庇、檳城、清邁、沖繩、大阪、德島）主要球場的官網訪客價；此球場不在收錄清單或官網無固定價，不以猜測數字充填，請由球場官網或訂場管道確認。</div></div>';
+  }
+  var weekend=tee&&(tee.getDay()===0||tee.getDay()===6);
+  var src=e.u?('來源：<a href="'+esc(e.u)+'" target="_blank" rel="noopener">球場官網價目</a>（'+esc(e.p)+'，2026-12-24 查證）')
+             :('熱門地點收錄：'+esc(e.p)+'，2026-12-24 查證');
+  var hasAmt=(e.wd!=null||e.we!=null||e.wt||e.wet);
+  if(!hasAmt){
+    return '<div class="fee none"><h4>擊球金額（每人・18 洞・訪客價）</h4>'+
+      '<div><b>擊球費尚未查證</b></div>'+
+      '<div class="fnote">'+esc(e.n)+'；'+src+'。實際收費以球場公告與訂場確認為準。</div></div>';
+  }
+  function amt(v,t){ return t||(v!=null?e.cur+Number(v).toLocaleString("en-US"):"—"); }
+  var applied=weekend?amt(e.we,e.wet):amt(e.wd,e.wt);
+  var label=weekend?"假日價":"平日價";
+  var when=tee?("開球日適用："+WEEKDAYS[tee.getDay()]+" "+pad(tee.getHours())+":"+pad(tee.getMinutes())+" 開球"):"";
+  return head+
+    '<div class="fee-applied">每人 <b>'+esc(applied)+'</b> <span class="fee-tag base">'+label+'</span></div>'+
+    (when?'<div class="fee-when">'+esc(when)+'；平日 '+esc(amt(e.wd,e.wt))+'／假日 '+esc(amt(e.we,e.wet))+'</div>':'')+
+    '<div class="fnote">'+esc(e.n)+'；'+src+'。國定假日、季節與日期方案可能不同，實際以球場公告與訂場確認為準。</div></div>';
+}
+function feeHtml(c,tee){
+  if(c.osm) return foreignFeeHtml(c,tee);
+  var fee=FEES[c.n];
+  if(!fee){
+    var note=FEE_NOTES[c.n]||"";
+    return '<div class="fee none"><h4>擊球金額（四人一組・每人）</h4>'+
+      '<div><b>擊球費尚未查證</b></div>'+
+      (note?'<div class="fnote">'+esc(note)+'</div>':'')+'</div>';
+  }
+  var weekend=tee&&(tee.getDay()===0||tee.getDay()===6);
+  var base=weekend?fee.f[1]:fee.f[0];
+  var slot=slotMatch(c.n,tee);
+  var applied=slot?slot.rule.price:base;
+  var label=slot?slot.rule.name:(weekend?"假日基本價":"平日基本價");
+  var when=tee?("開球日適用："+WEEKDAYS[tee.getDay()]+" "+pad(tee.getHours())+":"+pad(tee.getMinutes())+" 開球"):"";
+  if(slot&&slot.rule.cond) when+="；條件："+slot.rule.cond;
+  var slotSrc=SLOTS[c.n];
+  var notes=[];
+  notes.push(esc(fee.n||"含果嶺、桿弟、球車、什費（18 洞四人一組每人）"));
+  notes.push("基本價來源："+esc(fee.s||"悅來高爾夫球場收費表")+"，資料日期 "+esc(fee.d));
+  if(slotSrc){
+    if(!slot) notes.push("此開球時間未符合時段優惠，顯示基本價");
+    notes.push('時段價來源：<a href="'+esc(slotSrc.url)+'" target="_blank" rel="noopener">'+esc(slotSrc.src||"球場官網價目")+'</a>（'+esc(slotSrc.d)+"，2026-12-24 查證）");
+    if(slotSrc.note) notes.push(esc(slotSrc.note));
+  }else{
+    notes.push(esc(SLOT_NOTES[c.n]||"時段優惠尚未查證"));
+  }
+  notes.push("國定假日通常比照假日收費，實際以球場公告與訂場確認為準；短期促銷未列入，請見官網");
+  return '<div class="fee"><h4>擊球金額（四人一組・每人・'+esc(fee.cat||"一般來賓")+'）</h4>'+
+    '<div class="fee-applied">每人 <b>'+money(applied)+'</b> <span class="fee-tag'+(slot?"":" base")+'">'+esc(label)+'</span></div>'+
+    (when?'<div class="fee-when">'+esc(when)+'</div>':'')+
+    '<div class="fnote">'+notes.join("；")+'。</div></div>';
+}
+function confTags(a,meta){
+  var t="";
+  if(a.consensus==="單一來源") t+='<span class="tag conf conf-mid">△ 備援單一來源</span>';
+  else if(a.consensus==="高") t+='<span class="tag conf conf-hi">✓ 可信度高</span>';
+  else if(a.consensus==="低") t+='<span class="tag conf conf-lo">! 可信度低・不確定</span>';
+  else t+='<span class="tag conf conf-mid">△ 可信度中</span>';
+  if(a.thunder) t+='<span class="tag low">雷暴訊號</span>';
+  if(meta.lowConfidence) t+='<span class="tag edge">超過 7 天・低可信度</span>';
+  return t;
+}
+/* Google Map 導航：Maps URLs，不需 API 金鑰。起點不傳，由 Google Maps 以目前位置帶入；
+   台灣內建球場以名稱＋縣市查詢（對到球場入口），國外 OSM 掃描球場名稱可能為譯名，
+   改以座標定位避免同名誤判。 */
+function googleNavUrl(c){
+  var dest=c.osm ? (c.lat+","+c.lon)
+                 : encodeURIComponent(c.n+(c.c?" "+c.c:""));
+  return "https://www.google.com/maps/dir/?api=1&destination="+dest+"&travelmode=driving";
+}
+function linksHtml(c){
+  var links="";
+  var webUrl=safeUrl(c.w), camUrl=safeUrl(c.cam), wxUrl=safeUrl(c.wx);
+  links+='<a class="nav" href="'+googleNavUrl(c)+'" target="_blank" rel="noopener"'+
+    ' aria-label="用 Google Map 導航到'+esc(c.n)+'">Google Map 導航</a>';
+  if(webUrl) links+='<a href="'+esc(webUrl)+'" target="_blank" rel="noopener">球場官網</a>';
+  else if(!c.osm) links+='<span class="nolink">官網尚未查證</span>';
+  if(camUrl) links+='<a class="cam" href="'+esc(camUrl)+'" target="_blank" rel="noopener">即時影像</a>';
+  if(wxUrl) links+='<a class="cam" href="'+esc(wxUrl)+'" target="_blank" rel="noopener">官網天氣</a>';
+  if(c.camNote) links+='<span class="nolink">'+esc(c.camNote)+'，請由官網進入</span>';
+  return links;
+}
+/* 球場詳細內容（一小時排名展開與直接輸入名稱共用） */
+function detailInner(c,a,meta,subText,extraTags){
+  var pv=plainVerdict(a);
+  var hours=a.slots.map(function(s){
+    return "<tr><td>"+esc(s.time.slice(11,16))+"</td><td>"+
+      (s.probMed==null?"無機率資料":fmt(s.probMed)+"%")+"</td><td>"+
+      fmt(s.precipMed,1)+"</td><td>"+fmt(s.windMed)+"</td><td>"+
+      fmt(s.tempMed)+"°</td><td>"+fmt(s.scoreMed)+"</td></tr>";
+  }).join("");
+  var models=a.modelScores.map(function(m){
+    return "<div><b>"+esc(m.label)+"</b>："+
+      (m.hasProb?("降雨機率最高 "+fmt(m.probPeak)+"%")
+                :'<span class="none">此模型無機率資料</span>，以雨量投票：'+(m.rainVote?"有雨訊號":"無雨訊號"))+
+      "；總雨量約 "+fmt(m.precipTotal,1)+" mm；最大風速 "+fmt(m.windMax)+" km/h；模型分數 "+fmt(m.score)+"</div>";
+  }).join("");
+  return '<div class="card-head"><div>'+
+    '<div class="sub">'+subText+"</div></div>"+
+    '<div class="score">'+fitHtml(a.conservative)+'</div></div>'+
+    '<p class="verdict '+pv.cls+'">'+esc(pv.text)+"</p>"+
+    '<div class="bar"><i style="width:'+Math.max(2,Math.min(100,a.conservative))+'%"></i></div>'+
+    '<div class="tags">'+extraTags+confTags(a,meta)+"</div>"+
+    '<div class="metrics">'+
+    '<div class="metric"><div class="k">降雨機率（時段最高，中位數）</div><div class="v">'+
+      (a.probPeakMed==null?"無機率資料":fmt(a.probPeakMed)+"%")+'</div><div class="r">各模型範圍 '+
+      (a.probPeakMin==null?"—":fmt(a.probPeakMin)+"–"+fmt(a.probPeakMax)+"%")+
+      "；雨量投票 "+a.votes+"/"+a.modelScores.length+" 模型有雨訊號</div></div>"+
+    '<div class="metric"><div class="k">4.5 小時總雨量（中位數）</div><div class="v">'+
+      fmt(a.precipMed,1)+' mm</div><div class="r">各模型範圍 '+fmt(a.precipMin,1)+"–"+fmt(a.precipMax,1)+" mm</div></div>"+
+    '<div class="metric"><div class="k">最大風速（中位數）</div><div class="v">'+
+      fmt(a.windMaxMed)+' km/h</div><div class="r">各模型範圍 '+fmt(a.windMaxMin)+"–"+fmt(a.windMaxMax)+" km/h</div></div>"+
+    '<div class="metric"><div class="k">氣溫（時段）</div><div class="v">'+
+      fmt(a.tempMin)+"–"+fmt(a.tempMax)+'°C</div><div class="r">球場當地時間'+(a.tz?"（"+esc(a.tz)+"）":"")+"</div></div>"+
+    "</div>"+
+    '<table class="hours"><thead><tr><th>時間</th><th>降雨機率</th><th>雨量 mm</th><th>風 km/h</th><th>氣溫</th><th>小時分</th></tr></thead><tbody>'+
+    hours+"</tbody></table>"+
+    "<details><summary>"+(a.modelScores.length>1?"四個模型逐一比對":"備援來源說明")+"</summary><div class=\"models\">"+models+
+    '<div class="note">主分數 '+fmt(a.score)+'，模型分歧扣減後保守分數 '+fmt(a.conservative)+
+    (a.avgRange!=null?"；降雨機率模型平均差距 "+fmt(a.avgRange)+" 個百分點":"")+"。</div></div></details>"+
+    feeHtml(c,meta.tee)+
+    '<div class="links">'+linksHtml(c)+"</div>";
+}
+function render(results,meta){
+  var box=$("results"); box.innerHTML="";
+  var sort=state.sort;
+  var sorted=results.slice().sort(function(a,b){
+    return sort==="drive" ? a.drive.min-b.drive.min
+      : b.analysis.conservative-a.analysis.conservative;
+  });
+  sorted.forEach(function(r,i){
+    var a=r.analysis,c=r.course;
+    var card=document.createElement("article");
+    card.className="card"+(i===0&&sort==="score"?" top":"");
+    var tags='<span class="tag">'+esc(r.drive.method)+'・不含即時路況</span>';
+    if(r.drive.min>60) tags+='<span class="tag edge">邊緣（60–70 分鐘）</span>';
+    card.innerHTML=
+      '<button type="button" class="course-row" aria-expanded="false">'+
+      '<span class="rank">'+(i+1)+'</span><span class="main"><span class="nm">'+esc(c.n)+'</span>'+
+      '<span class="meta" style="display:block">'+driveText(r.drive)+'</span>'+
+      '<span class="plain '+plainVerdict(a).cls+'">'+esc(plainVerdict(a).text)+'</span></span>'+
+      fitHtml(a.conservative)+
+      '<span class="chev" aria-hidden="true">›</span></button>'+
+      '<div class="course-detail" hidden>'+
+      detailInner(c,a,meta,
+        esc(c.c||"")+"・"+driveText(r.drive)+"（直線 "+fmt(r.straight,1)+" 公里）",tags)+
+      "</div>";
+    var rowBtn=card.querySelector(".course-row"), detail=card.querySelector(".course-detail");
+    rowBtn.onclick=function(){
+      var open=rowBtn.getAttribute("aria-expanded")==="true";
+      var rows=box.querySelectorAll(".course-row"), dets=box.querySelectorAll(".course-detail");
+      for(var j=0;j<rows.length;j++){ rows[j].setAttribute("aria-expanded","false"); dets[j].hidden=true; }
+      if(!open){ rowBtn.setAttribute("aria-expanded","true"); detail.hidden=false; }
+    };
+    box.appendChild(card);
+  });
+}
+
+/* ---------- 直接輸入名稱（指定球場，不做出發地與車程排名） ---------- */
+function singleQuery(picked){
+  var tee=teeDate(); /* 共用步驟 1 的開球時間 */
+  var msg=$("singleMsg"), matches=$("courseMatches"), out=$("singleResult");
+  if(!tee){ msg.textContent="請先在步驟 1 選開球日期時間。"; return; }
+  var course=picked||null;
+  if(!course){
+    var q=$("courseInput").value.trim();
+    if(!q){ msg.textContent="請輸入球場名稱，例：大溪。"; $("courseInput").focus(); return; }
+    var found=findCourses(q);
+    if(!found.length){
+      matches.innerHTML=""; out.innerHTML="";
+      msg.innerHTML='<span class="warn">內建 63 座找不到「'+esc(q)+'」</span>，請確認名稱；國外或清單外球場請改選步驟 2「國外地點」。';
+      return;
+    }
+    if(found.length>1){
+      msg.textContent="找到多座相符球場，點選一座：";
+      matches.innerHTML="";
+      found.forEach(function(c){
+        var b=document.createElement("button");
+        b.textContent=c.n+(c.c?"（"+c.c+"）":"");
+        b.onclick=function(){ singleQuery(c); };
+        matches.appendChild(b);
+      });
+      return;
+    }
+    course=found[0];
+  }
+  matches.innerHTML="";
+  $("courseInput").value=course.n; $("courseClear").hidden=false;
+  state.lastResults=null; $("results").innerHTML=""; setStatus("");
+  state.lastSingleCourse=course;
+  var seq=++state.querySeq; state.queriedTeeMs=tee.getTime();
+  var btn=$("queryBtn"); btn.disabled=true;
+  msg.innerHTML='<span class="spin"></span>查詢「'+esc(course.n)+'」（'+teeStamp(tee)+'）中…';
+  out.innerHTML="";
+  fetchWeather([course],tee,function(){
+    if(seq===state.querySeq)
+      msg.innerHTML='<span class="spin"></span>主氣象服務忙碌，改抓備援氣象來源，請稍候…';
+  }).then(function(wx){
+    if(seq!==state.querySeq) return; /* 已有更新的查詢，舊結果不覆蓋 */
+    var data=Array.isArray(wx.data)?wx.data[0]:wx.data;
+    var a=data?analyse(course,data,tee):null;
+    btn.disabled=false;
+    if(!a){
+      msg.innerHTML='<span class="warn">'+teeStamp(tee)+' 抓不到逐小時預報</span>（可能太遠或已過去），請改選 7 天內的時間。';
+      return;
+    }
+    var days=(tee.getTime()-Date.now())/86400000;
+    var meta={tee:tee,lowConfidence:days>7};
+    var when=new Date(wx.cachedAt);
+    msg.textContent="";
+    setStatus(teeStamp(tee)+"｜天氣資料時間 "+pad(when.getHours())+":"+pad(when.getMinutes())+
+      (wx.source==="met"?' <span class="warn">主氣象服務忙碌，已改用挪威 MET 備援（單一來源、無降雨機率）</span>':"")+
+      (wx.stale?' <span class="warn">顯示上次資料</span>':""));
+    out.innerHTML='<article class="card top"><div class="course-detail" style="border-top:0">'+
+      '<h3 style="margin:10px 0 2px;font-size:1.15rem">'+esc(course.n)+"</h3>"+
+      detailInner(course,a,meta,esc(course.c||""),"")+
+      "</div></article>";
+    var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setTimeout(function(){
+      out.firstChild.scrollIntoView({block:"start",behavior:reduce?"auto":"smooth"});
+    },60);
+  }).catch(function(e){
+    if(seq!==state.querySeq) return;
+    btn.disabled=false;
+    msg.innerHTML='<span class="warn">'+teeStamp(tee)+' 查詢失敗</span>（'+wxFailText(e)+'），請等約一分鐘再按一次查詢，不要連續按。';
+  });
+}
+
+/* ---------- 查詢主流程 ---------- */
+/* 預報可選範圍：今天起 14 天內（與原日期欄上限相同）；範圍外灰階不可選 */
+var TEE_MAX_DAYS=14;
+function teeDayStart(d){ return new Date(d.getFullYear(),d.getMonth(),d.getDate()); }
+function teeMinDate(){ return teeDayStart(new Date()); }
+function teeMaxDate(){
+  var t=teeMinDate();
+  return new Date(t.getFullYear(),t.getMonth(),t.getDate()+TEE_MAX_DAYS);
+}
+function teeDate(){
+  if(!state.teeSelDate) return null;
+  var v=$("teeTimeInput").value;
+  if(!v) return null;
+  var p=v.split(":");
+  var d=new Date(state.teeSelDate.getFullYear(),state.teeSelDate.getMonth(),
+    state.teeSelDate.getDate(),+p[0],+p[1]||0,0,0);
+  return isNaN(d.getTime())?null:d;
+}
+function teeDateLabel(d){
+  return d.getFullYear()+"/"+(d.getMonth()+1)+"/"+d.getDate()+
+    "（"+WEEKDAY1[d.getDay()]+"）";
+}
+function updateTeeLabel(){
+  $("teeDateText").textContent=teeDateLabel(state.teeSelDate);
+}
+function renderCalendar(){
+  var y=state.calViewYear, m=state.calViewMonth;
+  $("calTitle").textContent=y+" 年 "+(m+1)+" 月";
+  var min=teeMinDate(), max=teeMaxDate(), sel=teeDayStart(state.teeSelDate);
+  var first=new Date(y,m,1), lead=first.getDay();
+  var daysInMonth=new Date(y,m+1,0).getDate();
+  var grid=$("calGrid"); grid.innerHTML="";
+  for(var i=0;i<lead;i++){
+    var blank=document.createElement("span"); blank.className="cal-blank";
+    blank.setAttribute("aria-hidden","true"); grid.appendChild(blank);
+  }
+  for(var day=1;day<=daysInMonth;day++){
+    (function(day){
+      var date=new Date(y,m,day);
+      var past=date<min, beyond=date>max, disabled=past||beyond;
+      var b=document.createElement("button");
+      b.type="button"; b.className="cal-day"; b.textContent=day;
+      if(date.getTime()===min.getTime()) b.className+=" is-today";
+      if(date.getTime()===sel.getTime()){
+        b.className+=" is-selected"; b.setAttribute("aria-pressed","true");
+      }
+      var label=teeDateLabel(date);
+      if(date.getTime()===min.getTime()) label+="，今天";
+      if(date.getTime()===sel.getTime()) label+="，已選";
+      if(past) label+="，過去日期，不可選";
+      else if(beyond) label+="，超過預報上限，不可選";
+      b.setAttribute("aria-label",label);
+      if(disabled){ b.disabled=true; }
+      else b.onclick=function(){
+        state.teeSelDate=date;
+        updateTeeLabel(); renderCalendar();
+        setCalendarOpen(false);
+        onTeeChanged();
+      };
+      grid.appendChild(b);
+    })(day);
+  }
+}
+function setCalendarOpen(open){
+  if(open){
+    state.calViewYear=state.teeSelDate.getFullYear();
+    state.calViewMonth=state.teeSelDate.getMonth();
+    renderCalendar();
+  }
+  $("teeCalendar").hidden=!open;
+  $("teeDateBtn").setAttribute("aria-expanded",open?"true":"false");
+}
+function shiftCalendarMonth(delta){
+  var d=new Date(state.calViewYear,state.calViewMonth+delta,1);
+  state.calViewYear=d.getFullYear(); state.calViewMonth=d.getMonth();
+  renderCalendar();
+}
+function teeHint(){
+  var note=$("teeNote"), tee=teeDate();
+  var msg="";
+  if(!tee) msg="請選開球日期時間。";
+  if(tee){
+    var days=(tee.getTime()-Date.now())/86400000;
+    if(days>7) msg="超過 7 天・低可信度，接近開球日再查一次";
+    else if(days<-0.2) msg="開球時間已過去，請改選時間";
+  }
+  note.textContent=msg;
+  note.hidden=!msg;
+}
+/* 四種查詢方式共用步驟 1 開球時間：改日期/時間、換出發地/地點、定位完成後
+   都自動依目前開球時間重查，不留舊時間的結果在畫面上 */
+function canAutoQuery(){
+  if(!teeDate()) return false;
+  if(state.method==="locate") return !!state.locateOrigin;
+  if(state.method==="foreign") return !!state.foreignOrigin;
+  if(state.method==="name") return !!state.lastSingleCourse;
+  return true; /* region：出發地恆有預設值 */
+}
+function scheduleAutoQuery(delay){
+  if(!canAutoQuery()) return false;
+  clearTimeout(state.autoTimer);
+  state.autoTimer=setTimeout(function(){
+    if(!canAutoQuery()) return;
+    if(state.method==="name") singleQuery(state.lastSingleCourse);
+    else query();
+  },delay||0);
+  return true;
+}
+function onTeeChanged(){
+  teeHint();
+  var tee=teeDate();
+  if(!tee){ clearTimeout(state.autoTimer); return; }
+  if(tee.getTime()===state.queriedTeeMs){ clearTimeout(state.autoTimer); return; }
+  scheduleAutoQuery(600);
+}
+function query(){
+  if(state.method==="name"){ singleQuery(); return; }
+  var tee=teeDate();
+  if(!tee){ setStatus('<span class="warn">請先在步驟 1 選開球日期時間。</span>'); return; }
+  if(state.method==="locate"&&!state.locateOrigin){
+    setStatus('<span class="warn">還沒定位。</span>請先按「使用定位」，或改選其他查詢方式。'); return;
+  }
+  if(state.method==="foreign"&&!state.foreignOrigin){
+    setStatus('<span class="warn">還沒選國外地點。</span>請先輸入國外地名、搜尋後點選結果。');
+    $("foreignInput").focus(); return;
+  }
+  state.origin = state.method==="locate" ? state.locateOrigin
+    : state.method==="foreign" ? state.foreignOrigin : state.regionOrigin;
+  state.mode = state.method==="foreign" ? "scan"
+    : state.method==="locate" ? (inTaiwan(state.origin.lat,state.origin.lon)?"tw":"scan") : "tw";
+  var seq=++state.querySeq; state.queriedTeeMs=tee.getTime();
+  var pendingWarn=state.pendingWarn; state.pendingWarn="";
+  var btn=$("queryBtn"); btn.disabled=true;
+  setStatus('<span class="spin"></span>'+teeStamp(tee)+'｜'+(state.mode==="scan"
+    ? "掃描國外球場中：免費服務忙碌時會自動換備援站，約需 10–40 秒，請稍候…"
+    : "查詢中：先篩一小時車程內球場，再抓四個氣象模型…"));
+  $("results").innerHTML=""; $("singleResult").innerHTML="";
+  $("singleMsg").textContent=""; $("courseMatches").innerHTML="";
+  var origin=state.origin;
+  /* 地區欄若打了球場名卻沒按「搜尋地名」，提醒改用直接輸入名稱，不再默默忽略 */
+  var originHint="";
+  var originQ=state.method==="region"?$("regionInput").value.trim():"";
+  if(originQ){
+    var om=findCourses(originQ);
+    if(om.length) originHint="想查「"+om[0].n+"」請改選步驟 2「直接輸入名稱」；出發地欄是填出發地點，要套用請按「搜尋地名」後點選結果。";
+  }
+  var sourcePromise = state.mode==="tw"
+    ? Promise.resolve({courses:TW_COURSES})
+    : scanOverpass(origin);
+  sourcePromise.then(function(src){
+    if(seq!==state.querySeq) return null; /* 已有更新的查詢，舊結果不覆蓋 */
+    var pool=src.courses;
+    var cand=pool.map(function(c){
+      return {course:c,straight:haversine(origin.lat,origin.lon,c.lat,c.lon)};
+    }).filter(function(x){ return x.straight<=60; })
+      .sort(function(a,b){ return a.straight-b.straight; }).slice(0,15);
+    if(!cand.length){
+      setStatus('<span class="warn">60 公里直線範圍內找不到球場。</span>'+
+        (state.mode==="scan"?"OSM 資料可能不完整，請換個地點再掃描。":"請換出發地，或改選國外地點。"));
+      btn.disabled=false; return null;
+    }
+    return driveAll(origin,cand.map(function(x){return x.course;})).then(function(drives){
+      var withDrive=cand.map(function(x,i){ x.drive=drives[i]; return x; });
+      if(seq!==state.querySeq) return null;
+      var within=withDrive.filter(function(x){ return x.drive.min<=70; });
+      var note="";
+      if(!within.length){
+        within=withDrive.slice().sort(function(a,b){return a.drive.min-b.drive.min;}).slice(0,5);
+        note="一小時內無球場，改列最近的 "+within.length+" 座";
+      }
+      return fetchWeather(within.map(function(x){return x.course;}),tee,function(){
+        if(seq===state.querySeq)
+          setStatus('<span class="spin"></span>'+teeStamp(tee)+'｜主氣象服務忙碌，改抓備援氣象來源，請稍候…');
+      }).then(function(wx){
+        if(seq!==state.querySeq) return;
+        var arr=Array.isArray(wx.data)?wx.data:[wx.data];
+        var results=[];
+        within.forEach(function(x,i){
+          var a=arr[i]?analyse(x.course,arr[i],tee):null;
+          if(a) results.push({course:x.course,straight:x.straight,drive:x.drive,analysis:a});
+        });
+        if(!results.length){
+          setStatus('<span class="warn">'+teeStamp(tee)+' 抓不到逐小時預報</span>（可能太遠或已過去），請改選 7 天內的時間。');
+          btn.disabled=false; return;
+        }
+        var days=(tee.getTime()-Date.now())/86400000;
+        state.lastResults={results:results,meta:{lowConfidence:days>7,tee:tee}};
+        render(results,state.lastResults.meta);
+        var when=new Date(wx.cachedAt);
+        /* 結果上方只保留天氣資料時間；其餘說明在下方隱藏的「說明」區，
+           僅例外狀況（舊資料、無一小時內球場、出發地誤填）才附警告 */
+        setStatus(teeStamp(tee)+"｜天氣資料時間 "+pad(when.getHours())+":"+pad(when.getMinutes())+
+          (wx.source==="met"?' <span class="warn">主氣象服務忙碌，已改用挪威 MET 備援（單一來源、無降雨機率）</span>':"")+
+          (wx.partial?' <span class="warn">'+wx.partial+' 座抓不到未列入</span>':"")+
+          (wx.stale?' <span class="warn">顯示上次資料</span>':"")+
+          (src.stale?' <span class="warn">顯示上次掃描結果</span>':"")+
+          (note?' <span class="warn">'+esc(note)+"</span>":"")+
+          (originHint?' <span class="warn">'+esc(originHint)+"</span>":"")+
+          (pendingWarn?" "+pendingWarn:""));
+        btn.disabled=false;
+      });
+    });
+  }).catch(function(e){
+    if(seq!==state.querySeq) return;
+    if(e&&e.message==="overpass")
+      setStatus('<span class="warn">'+teeStamp(tee)+' 國外球場掃描失敗</span>（掃描備援站目前都忙碌／限流，已自動輪替重試）。地點與時間不用重填，請稍後再按一次查詢；台灣球場可改選地區排名用內建清單。');
+    else
+      setStatus('<span class="warn">'+teeStamp(tee)+' 查詢失敗</span>（'+wxFailText(e)+'）。請等約一分鐘再按一次查詢，不要連續按；'+
+        (state.mode==="scan"?"地點與時間不用重填。":"出發地與時間不用重填。")+
+        (pendingWarn?" "+pendingWarn:""));
+    btn.disabled=false;
+  });
+}
+
+/* ---------- 初始化 ---------- */
+function init(){
+  renderPresets(); regionLabel();
+  var dl=$("courseList");
+  TW_COURSES.forEach(function(c){
+    var o=document.createElement("option"); o.value=c.n; dl.appendChild(o);
+  });
+  $("courseInput").addEventListener("input",function(){
+    $("courseClear").hidden=!$("courseInput").value.trim();
+    if(state.lastSingleCourse&&$("courseInput").value.trim()!==state.lastSingleCourse.n)
+      state.lastSingleCourse=null;
+  });
+  $("courseInput").addEventListener("keydown",function(e){ if(e.key==="Enter") singleQuery(); });
+  $("courseClear").onclick=function(){
+    state.lastSingleCourse=null; state.querySeq++;
+    $("courseInput").value=""; $("courseClear").hidden=true;
+    $("courseMatches").innerHTML=""; $("singleMsg").textContent=""; $("singleResult").innerHTML="";
+    $("courseInput").focus();
+  };
+  var tomorrow=new Date(); tomorrow.setDate(tomorrow.getDate()+1);
+  state.teeSelDate=teeDayStart(tomorrow);
+  $("teeTimeInput").value="07:30";
+  updateTeeLabel(); teeHint();
+  $("teeDateBtn").onclick=function(){
+    setCalendarOpen($("teeCalendar").hidden);
+  };
+  $("calPrev").onclick=function(){ shiftCalendarMonth(-1); };
+  $("calNext").onclick=function(){ shiftCalendarMonth(1); };
+  document.addEventListener("click",function(e){
+    if($("teeCalendar").hidden) return;
+    var t=e.target;
+    if(t.closest&&!t.closest("#teeCalendar")&&!t.closest("#teeDateBtn"))
+      setCalendarOpen(false);
+  });
+  document.addEventListener("keydown",function(e){
+    if(e.key==="Escape"&&!$("teeCalendar").hidden){
+      setCalendarOpen(false); $("teeDateBtn").focus();
+    }
+  });
+  var METHODS={region:["methodRegion","panelRegion"],locate:["methodLocate","panelLocate"],
+    name:["methodName","panelName"],foreign:["methodForeign","panelForeign"]};
+  function setMethod(m){
+    if(state.method===m) return;
+    state.method=m; state.lastResults=null;
+    state.querySeq++; clearTimeout(state.autoTimer);
+    $("queryBtn").disabled=false;
+    Object.keys(METHODS).forEach(function(k){
+      $(METHODS[k][0]).setAttribute("aria-pressed",k===m?"true":"false");
+      $(METHODS[k][1]).hidden=k!==m;
+    });
+    $("sortRow").className="sort-row"+(m==="name"?" name-only":"");
+    $("results").innerHTML=""; $("singleResult").innerHTML="";
+    $("singleMsg").textContent=""; $("courseMatches").innerHTML="";
+    setStatus("");
+    if(m==="name") $("courseInput").focus();
+    if(m==="foreign"&&!state.foreignOrigin) $("foreignInput").focus();
+  }
+  Object.keys(METHODS).forEach(function(k){
+    $(METHODS[k][0]).onclick=function(){ setMethod(k); };
+  });
+  function regionSearch(){ searchPlace("regionInput","regionGeoResults",pickRegion); }
+  function foreignSearch(){ searchPlace("foreignInput","foreignGeoResults",pickForeign); }
+  $("regionSearchBtn").onclick=regionSearch;
+  $("regionInput").addEventListener("keydown",function(e){ if(e.key==="Enter") regionSearch(); });
+  $("foreignSearchBtn").onclick=foreignSearch;
+  $("foreignInput").addEventListener("keydown",function(e){ if(e.key==="Enter") foreignSearch(); });
+  var fchips=$("foreignChips").children;
+  for(var fi=0;fi<fchips.length;fi++){
+    (function(chip){ chip.onclick=function(){
+      $("foreignInput").value=chip.getAttribute("data-q"); foreignSearch();
+    }; })(fchips[fi]);
+  }
+  $("locateBtn").onclick=function(){ locate(false); };
+  $("teeTimeInput").addEventListener("input",onTeeChanged);
+  $("teeTimeInput").addEventListener("change",onTeeChanged);
+  function setSort(v){
+    state.sort=v;
+    $("sortScore").setAttribute("aria-pressed",v==="score"?"true":"false");
+    $("sortDrive").setAttribute("aria-pressed",v==="drive"?"true":"false");
+    if(state.lastResults) render(state.lastResults.results,state.lastResults.meta);
+  }
+  $("sortScore").onclick=function(){ setSort("score"); };
+  $("sortDrive").onclick=function(){ setSort("drive"); };
+  $("queryBtn").onclick=query;
+  locate(true); /* 預設明天＋使用定位，開頁就能查 */
+}
+document.addEventListener("DOMContentLoaded",init);
+</script>
+</body>
+</html>
