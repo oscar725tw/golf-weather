@@ -22,7 +22,7 @@
     --chip:#21414f; --shadow:0 2px 10px rgba(0,0,0,.4); }
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);
+body{margin:0;overflow-x:clip;background:var(--bg);color:var(--ink);
   font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;
   padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
 button,input,select{font:inherit;min-height:44px}
@@ -34,8 +34,40 @@ button,input,select{font:inherit;min-height:44px}
 #shareFriendsBtn{flex:1 1 260px;min-height:52px;border:2px solid var(--sky);border-radius:12px;background:var(--sky);color:#fff;font-weight:800;font-size:1.02rem;cursor:pointer;padding:12px 16px}
 #shareFriendsBtn:active{opacity:.85}
 @media (prefers-color-scheme:dark){#shareFriendsBtn{color:#0d1a10}}
-#shareMsg{flex:1 1 180px;font-size:.9rem;font-weight:700;color:var(--green);line-height:1.45}
-.share-link{margin:6px 2px 0;font-size:.82rem;color:var(--muted);word-break:break-all;line-height:1.5}
+#shareMsg{position:fixed;left:50%;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  transform:translate(-50%,8px);z-index:60;max-width:min(92vw,420px);text-align:center;
+  background:var(--ink);color:var(--bg);font-size:.92rem;font-weight:700;line-height:1.45;
+  padding:10px 18px;border-radius:999px;box-shadow:var(--shadow);opacity:0;pointer-events:none;
+  transition:opacity .18s,transform .18s}
+#shareMsg.show{opacity:1;transform:translate(-50%,0)}
+.info-btn{flex:0 0 auto;width:22px;height:22px;min-height:22px;border-radius:50%;cursor:pointer;
+  border:1.5px solid var(--amber);background:var(--amber-bg);color:var(--amber);
+  font-weight:900;font-size:.8rem;line-height:1;display:inline-flex;align-items:center;justify-content:center;padding:0;
+  position:relative;z-index:2}
+.info-btn::after{content:"";position:absolute;inset:-9px;border-radius:50%}
+.info-btn:active{opacity:.75}
+.row>.info-btn{flex:0 0 auto}
+.btn-wrap{position:relative;display:flex}
+.btn-wrap>.btn,.btn-wrap>#shareFriendsBtn{flex:1 1 auto}
+.info-btn.corner{position:absolute;top:-7px;right:-5px}
+.query-panel{position:relative}
+.info-btn.panel-corner{position:absolute;top:-9px;right:12px}
+.modal-back{position:fixed;inset:0;z-index:70;background:rgba(10,30,25,.55);
+  display:flex;align-items:flex-end;justify-content:center;padding:14px;
+  padding-bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.modal-back[hidden]{display:none}
+@media(min-width:640px){.modal-back{align-items:center}}
+.modal{background:var(--panel);color:var(--ink);border-radius:16px;box-shadow:var(--shadow);
+  width:100%;max-width:560px;max-height:82vh;display:flex;flex-direction:column;overflow:hidden}
+.modal-head{display:flex;align-items:center;gap:10px;padding:14px 16px 10px;border-bottom:1px solid var(--line)}
+.modal-head h3{margin:0;flex:1;font-size:1.05rem}
+.modal-close{flex:0 0 auto;width:40px;height:40px;min-height:40px;border-radius:50%;cursor:pointer;
+  border:1px solid var(--line);background:var(--panel2);color:var(--ink);font-size:1.1rem;line-height:1}
+.modal-body{padding:14px 16px 18px;overflow-y:auto;font-size:.95rem;line-height:1.65;color:var(--ink);word-break:break-word}
+.modal-body p{margin:0 0 10px}
+.modal-body .note{font-size:.92rem;color:var(--ink)}
+.modal-body a{color:var(--green)}
+.modal-body footer{margin-top:14px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:10px;box-shadow:var(--shadow)}
 .panel h2{margin:0 0 10px;font-size:1.05rem}
 .query-panel{padding:16px}
@@ -84,13 +116,6 @@ button,input,select{font:inherit;min-height:44px}
 .cal-day:disabled{background:transparent;color:var(--muted);opacity:.38;cursor:not-allowed;
   font-weight:400;text-decoration:line-through;text-decoration-thickness:1px}
 .cal-blank{min-height:48px}
-.cal-legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;padding-top:8px;
-  border-top:1px solid var(--line);font-size:.83rem;color:var(--muted)}
-.cal-legend .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green2);
-  margin-right:5px;vertical-align:1px}
-.cal-legend .sw{display:inline-block;width:13px;height:13px;border-radius:4px;background:var(--green);
-  margin-right:5px;vertical-align:-2px}
-.cal-legend .grey{opacity:.55;text-decoration:line-through}
 @media(max-width:560px){
   .step-head h2{font-size:1.02rem}
   .tee-row{grid-template-columns:minmax(0,1fr);gap:10px}
@@ -198,7 +223,6 @@ a.btn{display:inline-block;text-decoration:none;text-align:center}
 .fee-when{color:var(--muted);font-size:.88rem;margin-top:4px}
 .fee .fnote a{color:var(--green)}
 .fee.none{background:var(--amber-bg)}
-details.info summary{font-weight:700;color:var(--ink);font-size:1rem;min-height:44px}
 .card-head{display:flex;gap:12px;align-items:flex-start}
 .rank{flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:var(--fairway);color:var(--green);
   display:flex;align-items:center;justify-content:center;font-weight:700}
@@ -257,13 +281,22 @@ footer a{color:var(--green)}
     <p class="subtitle">球場天氣查詢</p>
   </header>
 
-  <div class="share-row">
+  <div class="share-row" id="shareRow">
+    <div class="btn-wrap" style="flex:1 1 260px">
     <button type="button" id="shareFriendsBtn">分享給朋友（複製連結）</button>
+    </div>
     <span id="shareMsg" aria-live="polite"></span>
   </div>
-  <p class="share-link">傳 LINE 請用這個連結：https://oscar725tw.github.io/golf-weather/?openExternalBrowser=1</p>
+  <script>
+    /* 分享按鈕只給本人用：公開網站（github.io）上隱藏整列，Muse App 內才顯示 */
+    if(/(^|\.)github\.io$/i.test(location.hostname)){
+      document.getElementById("shareRow").style.display="none";
+    }
+  </script>
 
   <section class="panel query-panel" aria-label="查詢步驟">
+    <button type="button" class="info-btn panel-corner" aria-label="說明與資料來源" title="說明與資料來源"
+      data-info-title="說明" data-info-template="tplMainInfo">!</button>
     <div class="step-head">
       <span class="step-num" aria-hidden="true">1</span>
       <h2>先選開球日期時間</h2>
@@ -289,17 +322,14 @@ footer a{color:var(--green)}
       <div class="cal-head">
         <button type="button" class="cal-nav" id="calPrev" aria-label="上個月">‹</button>
         <div class="cal-title" id="calTitle" aria-live="polite"></div>
+        <button type="button" class="info-btn" aria-label="月曆說明" title="月曆說明" data-info-title="月曆說明"
+          data-info-body="綠點＝今天；綠底＝已選日期；灰階日期＝過去或超過預報上限，不可選。今天至 14 天後可選。">!</button>
         <button type="button" class="cal-nav" id="calNext" aria-label="下個月">›</button>
       </div>
       <div class="cal-week" aria-hidden="true">
         <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
       </div>
       <div class="cal-grid" id="calGrid" role="group" aria-label="開球日期月曆"></div>
-      <div class="cal-legend">
-        <span><span class="dot"></span>今天</span>
-        <span><span class="sw"></span>已選日期</span>
-        <span><span class="grey">灰階日期</span>＝過去或超過預報上限，不可選</span>
-      </div>
     </div>
     <p class="note" id="teeNote" hidden></p>
 
@@ -325,10 +355,13 @@ footer a{color:var(--green)}
     </div>
 
     <div class="method-panel" id="panelLocate">
-      <p class="note">開頁自動定位找附近球場（瀏覽器會先詢問授權）：在台灣用內建清單排名，在國外自動掃描周邊球場。座標送出前模糊化約 1 公里；定位失敗會改用台北市地區排名，可再改選出發地。</p>
-      <div class="row">
-        <button class="btn btn-ghost" id="locateBtn" style="flex:1 1 140px">使用定位</button>
-        <span class="note" id="locateState" style="flex:2 1 160px;align-self:center;margin:0">尚未定位</span>
+      <div class="row" style="align-items:center">
+        <div class="btn-wrap" style="flex:1 1 140px">
+          <button class="btn btn-ghost" id="locateBtn">使用定位</button>
+          <button type="button" class="info-btn corner" aria-label="定位說明" title="定位說明" data-info-title="使用定位"
+            data-info-body="開頁自動定位找附近球場（瀏覽器會先詢問授權）：在台灣用內建清單排名，在國外自動掃描周邊球場。座標送出前模糊化約 1 公里；定位失敗會改用台北市地區排名，可再改選出發地。">!</button>
+        </div>
+        <span class="note" id="locateState" style="flex:2 1 140px;align-self:center;margin:0">尚未定位</span>
       </div>
     </div>
 
@@ -362,8 +395,12 @@ footer a{color:var(--green)}
 
     <!-- 放在查詢方式面板外：開頁自動定位失敗切到地區排名時，提示仍看得到 -->
     <div class="locate-hint" id="locateHint" hidden>
-      <p class="note" id="locateHintText" style="margin:0"></p>
-      <a class="btn btn-ghost" id="openExternalBtn" href="https://oscar725tw.github.io/golf-weather/?openExternalBrowser=1" hidden>用瀏覽器開啟（定位較穩）</a>
+      <div class="row" style="align-items:center">
+        <a class="btn btn-ghost" id="openExternalBtn" href="https://oscar725tw.github.io/golf-weather/?openExternalBrowser=1" hidden>用瀏覽器開啟（定位較穩）</a>
+        <span class="note" style="flex:1 1 auto;margin:0">定位被 App 內建瀏覽器擋住</span>
+        <button type="button" class="info-btn" id="locateHintInfo" aria-label="定位被擋說明" title="定位被擋說明" data-info-title="定位被擋怎麼辦">!</button>
+      </div>
+      <p class="note" id="locateHintText" hidden></p>
     </div>
 
     <div class="sort-row" id="sortRow">
@@ -381,10 +418,8 @@ footer a{color:var(--green)}
   <main class="grid" id="results"></main>
 
 
-  <details class="panel info" aria-label="說明">
-    <summary>說明</summary>
+  <template id="tplMainInfo">
     <p class="note">
-      <b>分享給朋友</b>：傳 LINE 請用上方「分享給朋友（複製連結）」複製的網站連結（https://oscar725tw.github.io/golf-weather/?openExternalBrowser=1），不要用 Muse App 選單裡的「分享連結」——那是舊的 muse.ai 連結，別人打開查不到天氣。<br>
       開頁預設明天 07:30＋使用定位並自動查詢（定位未授權或失敗時改用台北市地區排名；在 LINE、Facebook、Instagram 等 App 內建瀏覽器開啟時定位常被擋、也不跳授權詢問，畫面會提示改用手機瀏覽器開啟）；步驟 1 先選開球日期時間（四種查詢共用；日期點選開月曆，今天至 14 天後可選，過去與超過預報上限的日期灰階不可選），步驟 2 選擇查詢方式：地區排名（選台灣出發地，用內建清單）、使用定位（在台灣用內建清單、在國外自動掃描）、直接輸入名稱（查特定球場，如大溪，支援內建 63 座模糊搜尋與自動完成，不需出發地、不做車程排名）、國外地點（輸入國外地名，掃描當地周邊 OpenStreetMap 球場）。排名結果比較車程約一小時內各球場在 18 洞（約 4.5 小時）期間的天氣，四個氣象模型並列，可在排序列切換「適打排名」或「距離遠近」；結果先列球場名稱，點選後展開適打資訊與擊球金額。座標送出前模糊化約 1 公里；開球日期時間以球場當地時間計，評估時段為開球後 4.5 小時（18 洞）。天氣只抓開球當天資料，同日改開球時間直接用快取重算；免費氣象服務忙碌／限流時會自動重試，畫面顯示「自動重試中」時請稍候，不要連續按查詢。<br>
       <b>適打分數 0–100（扣分制）</b>：降雨機率與雨量扣分最重，其次風速，再來體感溫度過高／過低；任一模型出現雷暴（weather code ≥ 95）該小時分數設上限。逐小時計分，整段偏重最差的一小時；排序用「保守分數」＝分數再扣模型分歧懲罰，模型越不一致排名越保守。排名結果是從所選出發地／定位／國外地點出發、車程約一小時左右的球場（台灣內建清單或國外地點），依排序列所選「適打排名」或「距離遠近」排列；主畫面結果上方顯示開球時段與天氣資料時間；改開球日期時間後，四種查詢都會自動依新時間重查（定位/國外地點需已定位或已選地點、直接輸入名稱需已查過一座球場），換出發地、選國外地點或定位完成也會自動依步驟 1 時間查詢。<br>
       <b>適打圖示（四等）</b>：列表右邊的 Q 版圖示依保守適打分數分四等，圖示下方顯示等級與分數——80 分以上太陽笑臉「非常適合」、60–79 分綠笑臉「適合」、40–59 分雲平臉「勉強」、40 分以下雨雲哭臉「不適合」。列表球場名下方另有一行白話結論加一句原因（如「適合打・午後可能下雨」），展開後分數旁也顯示同一句。「直接輸入名稱」查到的球場也用同一圖示。直接輸入名稱不需出發地，輸入球場名稱直接查該球場（台灣內建 63 座），開球時間共用步驟 1 的時間。<br>
@@ -399,16 +434,71 @@ footer a{color:var(--green)}
       <p><b>免責說明</b>：評分、預報與擊球金額僅供參考。氣象模型網格約 9–25 公里，山區與午後雷陣雨可能抓不準；車程不含即時路況。開球前請以球場公告與現場實況為準，雷雨天的安全判斷本工具不做保證。</p>
       <p>資料來源與授權：氣象資料 <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>（CC BY 4.0）；主服務忙碌／限流時自動改用 <a href="https://api.met.no/" target="_blank" rel="noopener">MET Norway</a> 備援（CC BY 4.0，單一來源、無降雨機率，畫面會明示）；球場與地圖資料 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors（ODbL），台灣內建清單座標取自 OSM 並經篩選（2026-12-24），官網連結經查證後列入，未查證者標示「官網尚未查證」。擊球費基本價來源 <a href="https://ylgolf.com.tw/market/charge/" target="_blank" rel="noopener">悅來高爾夫球場收費表</a> 與各球場官網價目比對後採最新公告（採用來源與日期逐場標示，2026-12-24 彙整）；時段價以悅來收費表高爾夫球日欄位與其他優惠備註為主、逐場比對各球場官網常態公告後採最新者（2026-12-24 全面稽核，採用來源與日期逐場標示於金額說明）。國外熱門地點（古晉、亞庇、檳城、清邁、沖繩、大阪、德島）訪客價逐座取自各球場官網價目（2026-12-24 查證，來源連結逐場標示於金額說明）；官網無固定價者標示尚未查證。國外地點的 OSM 資料可能不完整，球場名稱保留原文。</p>
     </footer>
-  </details>
+  </template>
+</div>
+<div class="modal-back" id="infoModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle">
+    <div class="modal-head">
+      <h3 id="infoModalTitle">說明</h3>
+      <button type="button" class="modal-close" id="infoModalClose" aria-label="關閉說明">✕</button>
+    </div>
+    <div class="modal-body" id="infoModalBody"></div>
+  </div>
 </div>
 <script>
 "use strict";
+/* 說明文字收進驚嘆號：點 ! 才跳出說明彈窗 */
+var openInfo=(function(){
+  var back=document.getElementById("infoModal");
+  var title=document.getElementById("infoModalTitle");
+  var body=document.getElementById("infoModalBody");
+  var closeBtn=document.getElementById("infoModalClose");
+  var lastFocus=null;
+  function open(t,content,isNode){
+    lastFocus=document.activeElement;
+    title.textContent=t||"說明";
+    body.innerHTML="";
+    if(isNode) body.appendChild(content);
+    else { var p=document.createElement("p"); p.textContent=content||""; body.appendChild(p); }
+    back.hidden=false;
+    body.scrollTop=0;
+    closeBtn.focus();
+  }
+  function close(){
+    back.hidden=true;
+    if(lastFocus&&lastFocus.focus) lastFocus.focus();
+  }
+  closeBtn.addEventListener("click",close);
+  back.addEventListener("click",function(e){ if(e.target===back) close(); });
+  document.addEventListener("keydown",function(e){
+    if(e.key==="Escape"&&!back.hidden) close();
+  });
+  document.addEventListener("click",function(e){
+    var b=e.target.closest?e.target.closest(".info-btn"):null;
+    if(!b) return;
+    var tpl=b.getAttribute("data-info-template");
+    if(tpl){
+      var t=document.getElementById(tpl);
+      if(t) open(b.getAttribute("data-info-title"),t.content.cloneNode(true),true);
+    } else {
+      open(b.getAttribute("data-info-title"),b.getAttribute("data-info-body")||"");
+    }
+  });
+  return open;
+})();
 (function(){
   var SHARE_URL="https://oscar725tw.github.io/golf-weather/?openExternalBrowser=1";
   var btn=document.getElementById("shareFriendsBtn");
   var msg=document.getElementById("shareMsg");
   if(!btn) return;
-  function done(){ msg.textContent="已複製，貼到 LINE 傳給朋友即可。"; }
+  var toastTimer=null;
+  function toast(text){
+    msg.textContent=text;
+    msg.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer=setTimeout(function(){ msg.classList.remove("show"); },2600);
+  }
+  function done(){ toast("已複製，貼到 LINE 傳給朋友即可"); }
   function fallback(){
     var ta=document.createElement("textarea");
     ta.value=SHARE_URL; ta.setAttribute("readonly","");
@@ -418,7 +508,7 @@ footer a{color:var(--green)}
     try{ ok=document.execCommand("copy"); }catch(e){}
     document.body.removeChild(ta);
     if(ok) done();
-    else msg.textContent="複製失敗，請長按上方連結手動複製。";
+    else openInfo("分享給朋友","複製失敗，請長按下面連結手動複製："+SHARE_URL);
   }
   btn.addEventListener("click",function(){
     if(navigator.clipboard && navigator.clipboard.writeText){
@@ -813,6 +903,7 @@ function showInAppHint(){
       ?"點下面按鈕改用手機瀏覽器開啟再定位；若沒跳出，點右上選單改用瀏覽器開啟。"
       :"請點右上選單改用手機瀏覽器開啟再定位。")
     +"不開定位也能用：改選地區排名或國外地點，輸入地名即可。";
+  $("locateHintInfo").setAttribute("data-info-body",$("locateHintText").textContent);
   $("openExternalBtn").hidden=IN_APP!=="LINE";
   $("locateHint").hidden=false;
 }
