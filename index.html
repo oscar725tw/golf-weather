@@ -137,6 +137,9 @@ input[type=text],input[type=time],input[type=number],select{
 @media (prefers-color-scheme:dark){.btn-primary{color:#0d1a10}}
 .btn-ghost{background:var(--chip);color:var(--ink);border:1px solid var(--line)}
 .btn:disabled{opacity:.55;cursor:wait}
+a.btn{display:inline-block;text-decoration:none;text-align:center}
+.locate-hint{margin-top:10px}
+.locate-hint .btn{margin-top:8px}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .chip{border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;
   padding:6px 14px;min-height:38px;cursor:pointer;font-size:.9rem}
@@ -345,6 +348,12 @@ footer a{color:var(--green)}
       <div class="origin-line" style="margin-top:10px"><span class="olabel">國外地點</span><b id="foreignOriginName">尚未選擇</b></div>
     </div>
 
+    <!-- 放在查詢方式面板外：開頁自動定位失敗切到地區排名時，提示仍看得到 -->
+    <div class="locate-hint" id="locateHint" hidden>
+      <p class="note" id="locateHintText" style="margin:0"></p>
+      <a class="btn btn-ghost" id="openExternalBtn" href="https://oscar725tw.github.io/golf-weather/?openExternalBrowser=1" hidden>用瀏覽器開啟（定位較穩）</a>
+    </div>
+
     <div class="sort-row" id="sortRow">
       <span class="sort-label">排序</span>
       <div class="seg" role="group" aria-label="排序方式">
@@ -363,7 +372,7 @@ footer a{color:var(--green)}
   <details class="panel info" aria-label="說明">
     <summary>說明</summary>
     <p class="note">
-      開頁預設明天 07:30＋使用定位並自動查詢（定位未授權或失敗時改用台北市地區排名）；步驟 1 先選開球日期時間（四種查詢共用；日期點選開月曆，今天至 14 天後可選，過去與超過預報上限的日期灰階不可選），步驟 2 選擇查詢方式：地區排名（選台灣出發地，用內建清單）、使用定位（在台灣用內建清單、在國外自動掃描）、直接輸入名稱（查特定球場，如大溪，支援內建 63 座模糊搜尋與自動完成，不需出發地、不做車程排名）、國外地點（輸入國外地名，掃描當地周邊 OpenStreetMap 球場）。排名結果比較車程約一小時內各球場在 18 洞（約 4.5 小時）期間的天氣，四個氣象模型並列，可在排序列切換「適打排名」或「距離遠近」；結果先列球場名稱，點選後展開適打資訊與擊球金額。座標送出前模糊化約 1 公里；開球日期時間以球場當地時間計，評估時段為開球後 4.5 小時（18 洞）。天氣只抓開球當天資料，同日改開球時間直接用快取重算；免費氣象服務忙碌／限流時會自動重試，畫面顯示「自動重試中」時請稍候，不要連續按查詢。<br>
+      開頁預設明天 07:30＋使用定位並自動查詢（定位未授權或失敗時改用台北市地區排名；在 LINE、Facebook、Instagram 等 App 內建瀏覽器開啟時定位常被擋、也不跳授權詢問，畫面會提示改用手機瀏覽器開啟）；步驟 1 先選開球日期時間（四種查詢共用；日期點選開月曆，今天至 14 天後可選，過去與超過預報上限的日期灰階不可選），步驟 2 選擇查詢方式：地區排名（選台灣出發地，用內建清單）、使用定位（在台灣用內建清單、在國外自動掃描）、直接輸入名稱（查特定球場，如大溪，支援內建 63 座模糊搜尋與自動完成，不需出發地、不做車程排名）、國外地點（輸入國外地名，掃描當地周邊 OpenStreetMap 球場）。排名結果比較車程約一小時內各球場在 18 洞（約 4.5 小時）期間的天氣，四個氣象模型並列，可在排序列切換「適打排名」或「距離遠近」；結果先列球場名稱，點選後展開適打資訊與擊球金額。座標送出前模糊化約 1 公里；開球日期時間以球場當地時間計，評估時段為開球後 4.5 小時（18 洞）。天氣只抓開球當天資料，同日改開球時間直接用快取重算；免費氣象服務忙碌／限流時會自動重試，畫面顯示「自動重試中」時請稍候，不要連續按查詢。<br>
       <b>適打分數 0–100（扣分制）</b>：降雨機率與雨量扣分最重，其次風速，再來體感溫度過高／過低；任一模型出現雷暴（weather code ≥ 95）該小時分數設上限。逐小時計分，整段偏重最差的一小時；排序用「保守分數」＝分數再扣模型分歧懲罰，模型越不一致排名越保守。排名結果是從所選出發地／定位／國外地點出發、車程約一小時左右的球場（台灣內建清單或國外地點），依排序列所選「適打排名」或「距離遠近」排列；主畫面結果上方顯示開球時段與天氣資料時間；改開球日期時間後，四種查詢都會自動依新時間重查（定位/國外地點需已定位或已選地點、直接輸入名稱需已查過一座球場），換出發地、選國外地點或定位完成也會自動依步驟 1 時間查詢。<br>
       <b>適打圖示（四等）</b>：列表右邊的 Q 版圖示依保守適打分數分四等，圖示下方顯示等級與分數——80 分以上太陽笑臉「非常適合」、60–79 分綠笑臉「適合」、40–59 分雲平臉「勉強」、40 分以下雨雲哭臉「不適合」。列表球場名下方另有一行白話結論加一句原因（如「適合打・午後可能下雨」），展開後分數旁也顯示同一句。「直接輸入名稱」查到的球場也用同一圖示。直接輸入名稱不需出發地，輸入球場名稱直接查該球場（台灣內建 63 座），開球時間共用步驟 1 的時間。<br>
       <b>多模型比對</b>：歐洲 ECMWF、美國 GFS、德國 ICON、日本 JMA 四個模型同時呈現，主數字為中位數，旁邊附各模型 min–max 範圍。某模型沒有降雨機率資料時會明示「此模型無機率資料」、不補 0，改以雨量 ≥ 0.1 mm／小時投票判斷是否下雨。可信度依四個模型降雨機率的範圍分高／中／低，模型越不一致可信度越低：綠底「✓ 可信度高」、黃褐底「△ 可信度中」、紅底「! 可信度低・不確定」。<br>
@@ -757,31 +766,83 @@ function searchPlace(inputId,boxId,onPick){
     });
   }
 }
+/* LINE／Facebook／Instagram 內建瀏覽器常直接擋定位（不跳授權詢問，按了也失敗），
+   偵測到就先提示改用手機瀏覽器開啟；LINE 連結加 openExternalBrowser=1 會跳外部瀏覽器 */
+var IN_APP=/\bLine\//i.test(navigator.userAgent)?"LINE"
+  :/(FBAN|FBAV|Instagram)/i.test(navigator.userAgent)?"Facebook／Instagram":"";
+function showInAppHint(){
+  if(!IN_APP) return;
+  $("locateHintText").textContent="你正在 "+IN_APP+" 內開啟，內建瀏覽器常不給定位（按「使用定位」也不會跳授權）。"
+    +(IN_APP==="LINE"
+      ?"點下面按鈕改用手機瀏覽器開啟再定位；若沒跳出，點右上選單改用瀏覽器開啟。"
+      :"請點右上選單改用手機瀏覽器開啟再定位。")
+    +"不開定位也能用：改選地區排名或國外地點，輸入地名即可。";
+  $("openExternalBtn").hidden=IN_APP!=="LINE";
+  $("locateHint").hidden=false;
+}
+function locateFailText(err){
+  var code=err&&err.code;
+  if(code===1) return {state:"定位未成功（未授權）",
+    msg:"定位被拒絕：瀏覽器或 App 沒有給定位權限。"
+      +(IN_APP?"這多半是 "+IN_APP+" 內建瀏覽器擋的，請依上方提示改用手機瀏覽器開啟。"
+              :"請在瀏覽器網站設定允許定位後再按一次。")};
+  if(code===3) return {state:"定位未成功（逾時）",
+    msg:"定位逾時：室內或訊號弱時容易發生，已自動重試仍取不到。可到窗邊再按一次「使用定位」。"};
+  return {state:"定位未成功（暫時取不到位置）",
+    msg:"暫時取不到位置：請確認手機定位（GPS）已開啟，再按一次「使用定位」。"};
+}
 /* 開頁自動定位（auto=true）：失敗或未授權時改用台北市地區排名直接查詢，
-   不讓第一次用的人卡在授權畫面；手動按「使用定位」失敗則留在定位頁說明 */
-function locate(auto){
+   不讓第一次用的人卡在授權畫面；手動按「使用定位」失敗則留在定位頁說明。
+   逾時／暫時取不到位置時自動以較長等待重試一次（粗略定位即可，不需 GPS 精準） */
+function locate(auto,attempt){
+  attempt=attempt||0;
   if(!navigator.geolocation){
-    if(auto) locateFallback();
+    if(auto) locateFallback("此瀏覽器不支援定位。");
     else setStatus("此瀏覽器不支援定位，請改用地區排名或國外地點輸入地名。");
     return;
   }
+  /* 開頁自動定位前先看權限狀態：已被拒絕就直接改用台北市，不空等逾時 */
+  if(auto&&attempt===0&&navigator.permissions&&navigator.permissions.query){
+    try{
+      navigator.permissions.query({name:"geolocation"}).then(function(p){
+        if(p.state==="denied"){ showInAppHint(); locateFallback(locateFailText({code:1}).msg); }
+        else locate(auto,1);
+      },function(){ locate(auto,1); });
+      return;
+    }catch(e){ /* 舊瀏覽器不支援查詢 geolocation 權限，往下直接定位 */ }
+  }
   $("locateState").textContent="定位中…";
+  $("locateBtn").disabled=true;
   setStatus('<span class="spin"></span>定位中…（座標送出前模糊化約 1 公里）');
   navigator.geolocation.getCurrentPosition(function(pos){
+    $("locateBtn").disabled=false;
+    $("locateHint").hidden=true; /* 定位成功就收起 App 內瀏覽器提示 */
     state.locateOrigin={n:"目前位置",lat:pos.coords.latitude,lon:pos.coords.longitude};
     $("locateState").textContent="已定位（"+(inTaiwan(pos.coords.latitude,pos.coords.longitude)?"台灣":"國外")+"）";
     if(state.method==="locate"&&scheduleAutoQuery(300))
       setStatus("已取得目前位置，依步驟 1 開球時間查詢中…");
     else setStatus("已取得目前位置，選好步驟 1 的開球時間後按查詢。");
-  },function(){
-    $("locateState").textContent="定位未成功";
-    if(auto) locateFallback();
-    else setStatus('<span class="warn">定位未成功</span> 不開定位也能用：改選地區排名或國外地點，輸入地名即可。');
-  },{timeout:10000,maximumAge:300000});
+  },function(err){
+    var code=err&&err.code;
+    if((code===2||code===3)&&attempt<2){
+      setStatus('<span class="spin"></span>定位較慢，自動再試一次…');
+      locate(auto,2);
+      return;
+    }
+    $("locateBtn").disabled=false;
+    var f=locateFailText(err);
+    $("locateState").textContent=f.state;
+    if(code===1) showInAppHint();
+    if(auto) locateFallback(f.msg);
+    else setStatus('<span class="warn">定位未成功</span> '+f.msg
+      +"不開定位也能用：改選地區排名或國外地點，輸入地名即可。");
+  },{enableHighAccuracy:false,timeout:attempt>=2?25000:10000,maximumAge:600000});
 }
-function locateFallback(){
+function locateFallback(reason){
   if(state.method!=="locate") return;
-  state.pendingWarn='<span class="warn">定位未成功</span> 先用台北市查，可改選出發地。';
+  $("locateState").textContent="定位未成功";
+  state.pendingWarn='<span class="warn">定位未成功</span> '+(reason||"")
+    +"先用台北市查，可改選出發地；想用定位請切到「使用定位」再試。";
   var btn=$("methodRegion");
   if(btn) btn.click(); /* 切到地區排名（setMethod 會清狀態，pendingWarn 保留到查詢結果） */
   query();
@@ -1844,6 +1905,7 @@ function init(){
   $("sortScore").onclick=function(){ setSort("score"); };
   $("sortDrive").onclick=function(){ setSort("drive"); };
   $("queryBtn").onclick=query;
+  showInAppHint(); /* LINE 等 App 內開啟時，先提示定位可能被擋 */
   locate(true); /* 預設明天＋使用定位，開頁就能查 */
 }
 document.addEventListener("DOMContentLoaded",init);
