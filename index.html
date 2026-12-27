@@ -130,7 +130,7 @@ button,input,select{font:inherit;min-height:44px}
 .method-btn[aria-pressed=true]{background:var(--green);color:#fff;border-color:var(--green)}
 @media (prefers-color-scheme:dark){.method-btn[aria-pressed=true]{color:#0d1a10}}
 #methodLocate.attn{box-shadow:0 0 0 3px var(--green2);animation:locatePulse 1.2s ease-in-out infinite}
-#locateBtn{width:100%;min-height:56px;font-size:1.15rem;font-weight:800}
+#locateBtn{width:100%;min-height:56px;font-size:1.15rem;font-weight:800;background:#f5c518;color:#1a1a1a}
 #locateBtn.attn{box-shadow:0 0 0 3px var(--green2);animation:locatePulse 1.2s ease-in-out infinite}
 @keyframes locatePulse{0%,100%{box-shadow:0 0 0 2px var(--green2)}50%{box-shadow:0 0 0 7px transparent}}
 .method-panel{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
@@ -342,7 +342,7 @@ footer a{color:var(--green)}
       <h2>選擇查詢方式</h2>
     </div>
     <div class="method-grid" role="group" aria-label="查詢方式">
-      <button type="button" class="method-btn attn" id="methodLocate" aria-pressed="true">使用定位（按我開始）</button>
+      <button type="button" class="method-btn attn" id="methodLocate" aria-pressed="true">使用定位（點此開始）</button>
       <button type="button" class="method-btn" id="methodRegion" aria-pressed="false">選擇縣市</button>
       <button type="button" class="method-btn" id="methodName" aria-pressed="false">直接輸入名稱</button>
       <button type="button" class="method-btn" id="methodForeign" aria-pressed="false">國外地點</button>
@@ -363,7 +363,7 @@ footer a{color:var(--green)}
     <div class="method-panel" id="panelLocate">
       <div class="row" style="align-items:center">
         <div class="btn-wrap" style="flex:1 1 140px">
-          <button class="btn btn-primary attn" id="locateBtn">使用定位（按我開始）</button>
+          <button class="btn btn-primary attn" id="locateBtn">使用定位（點此開始）</button>
           <button type="button" class="info-btn corner" aria-label="定位說明" title="定位說明" data-info-title="使用定位"
             data-info-body="按「使用定位」才開始定位找附近球場（瀏覽器會先詢問授權），開頁不會自動定位：在台灣用內建清單排名，在國外自動掃描周邊球場。座標送出前模糊化約 1 公里；定位失敗會改用選擇縣市（台北市），可再改選出發地。">!</button>
         </div>
@@ -2048,7 +2048,7 @@ function init(){
   $("sortDrive").onclick=function(){ setSort("drive"); };
   $("queryBtn").onclick=query;
   showInAppHint(); /* LINE 等 App 內開啟時，先提示定位可能被擋 */
-  setStatus("先選開球時間，再按「使用定位（按我開始）」開始定位；或改選「選擇縣市」。"); /* 開頁不自動定位，等使用者按按鈕 */
+  setStatus("先選開球時間，再按「使用定位（點此開始）」開始定位；或改選「選擇縣市」。"); /* 開頁不自動定位，等使用者按按鈕 */
 }
 document.addEventListener("DOMContentLoaded",init);
 </script>
