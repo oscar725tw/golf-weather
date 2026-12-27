@@ -374,11 +374,7 @@ footer a{color:var(--green)}
         <p class="note" style="margin:8px 0">1. Android：從螢幕上方往下滑，點亮「位置／定位」圖示；或到「設定 → 位置 → 開啟」。<br>
         2. iPhone：「設定 → 隱私權與安全性 → 定位服務 → 開啟」，並允許瀏覽器使用定位。<br>
         3. 若瀏覽器跳出授權詢問，請按「允許」；之前按過拒絕，要到瀏覽器網站設定把定位改為允許。<br>
-        網頁無法直接跳到手機設定頁，開好後回來按下面按鈕。</p>
-        <div class="row">
-          <button type="button" class="btn btn-primary" id="locateRetryBtn">已開啟，重新定位</button>
-          <button type="button" class="btn btn-ghost" id="locateToRegionBtn">不開定位，改選縣市</button>
-        </div>
+        開好後再按一次上方「使用定位」，允許後會自動定位。</p>
       </div>
     </div>
 
@@ -2049,8 +2045,6 @@ function init(){
     }; })(fchips[fi]);
   }
   $("locateBtn").onclick=function(){ locate(false); };
-  $("locateRetryBtn").onclick=function(){ locate(false); };
-  $("locateToRegionBtn").onclick=function(){ setMethod("region"); };
   $("teeTimeInput").addEventListener("input",onTeeChanged);
   $("teeTimeInput").addEventListener("change",onTeeChanged);
   function setSort(v){
