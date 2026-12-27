@@ -749,7 +749,7 @@ var SLOT_NOTES = {
 };
 var WEEKDAYS = ["週日","週一","週二","週三","週四","週五","週六"];
 var WEEKDAY1 = ["日","一","二","三","四","五","六"];
-/* 台灣本島 19 縣市（座標為縣市政府所在地約略位置，供出發地排名用） */
+/* 台灣本島 17 縣市（座標為縣市政府所在地約略位置，供出發地排名用） */
 var PRESETS = [
   {n:"台北市",lat:25.05306,lon:121.52639},{n:"新北市",lat:25.01167,lon:121.465},
   {n:"基隆市",lat:25.1283,lon:121.7419},{n:"桃園市",lat:24.99368,lon:121.29696},
@@ -832,7 +832,7 @@ function regionLabel(){
 /* ---------- 出發地 ---------- */
 function renderPresets(){
   var sel=$("presetSelect"); sel.innerHTML="";
-  var ph=document.createElement("option"); ph.value=""; ph.textContent="選擇縣市出發地（台灣本島 19 縣市）";
+  var ph=document.createElement("option"); ph.value=""; ph.textContent="選擇縣市出發地（台灣本島 17 縣市）";
   sel.appendChild(ph);
   PRESETS.forEach(function(p){
     var o=document.createElement("option"); o.value=p.n; o.textContent=p.n;
