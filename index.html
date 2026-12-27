@@ -745,7 +745,7 @@ var SLOT_NOTES = {
 };
 var WEEKDAYS = ["週日","週一","週二","週三","週四","週五","週六"];
 var WEEKDAY1 = ["日","一","二","三","四","五","六"];
-/* 台灣全部 22 縣市（座標為縣市政府所在地約略位置，供出發地排名用） */
+/* 台灣本島 19 縣市（座標為縣市政府所在地約略位置，供出發地排名用） */
 var PRESETS = [
   {n:"台北市",lat:25.05306,lon:121.52639},{n:"新北市",lat:25.01167,lon:121.465},
   {n:"基隆市",lat:25.1283,lon:121.7419},{n:"桃園市",lat:24.99368,lon:121.29696},
@@ -756,8 +756,7 @@ var PRESETS = [
   {n:"嘉義縣",lat:23.4592,lon:120.2933},{n:"台南市",lat:22.99259,lon:120.20507},
   {n:"高雄市",lat:22.61626,lon:120.31333},{n:"屏東縣",lat:22.6761,lon:120.4939},
   {n:"宜蘭縣",lat:24.757,lon:121.753},{n:"花蓮縣",lat:23.97694,lon:121.60444},
-  {n:"台東縣",lat:22.7583,lon:121.1444},{n:"澎湖縣",lat:23.5711,lon:119.5789},
-  {n:"金門縣",lat:24.4492,lon:118.3764},{n:"連江縣",lat:26.1603,lon:119.95}
+  {n:"台東縣",lat:22.7583,lon:121.1444}
 ];
 var MODELS = [
   {id:"ecmwf_ifs025",label:"歐洲 ECMWF"},
@@ -829,7 +828,7 @@ function regionLabel(){
 /* ---------- 出發地 ---------- */
 function renderPresets(){
   var sel=$("presetSelect"); sel.innerHTML="";
-  var ph=document.createElement("option"); ph.value=""; ph.textContent="選擇縣市出發地（全台 22 縣市）";
+  var ph=document.createElement("option"); ph.value=""; ph.textContent="選擇縣市出發地（台灣本島 19 縣市）";
   sel.appendChild(ph);
   PRESETS.forEach(function(p){
     var o=document.createElement("option"); o.value=p.n; o.textContent=p.n;
