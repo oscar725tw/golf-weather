@@ -374,7 +374,7 @@ footer a{color:var(--green)}
         <p class="note" style="margin:8px 0">1. Android：從螢幕上方往下滑，點亮「位置／定位」圖示；或到「設定 → 位置 → 開啟」。<br>
         2. iPhone：「設定 → 隱私權與安全性 → 定位服務 → 開啟」，並允許瀏覽器使用定位。<br>
         3. 若瀏覽器跳出授權詢問，請按「允許」；之前按過拒絕，要到瀏覽器網站設定把定位改為允許。<br>
-        開好後再按一次上方「使用定位」，允許後會自動定位。</p>
+        開好後回到本頁會自動接續定位，不用再按按鈕。</p>
       </div>
     </div>
 
@@ -965,6 +965,7 @@ function locate(auto,attempt){
   setStatus('<span class="spin"></span>定位中…（座標送出前模糊化約 1 公里）');
   navigator.geolocation.getCurrentPosition(function(pos){
     $("locateBtn").disabled=false;
+    state.locateWanted=false;
     $("locateHelp").hidden=true;
     $("locateHint").hidden=true; /* 定位成功就收起 App 內瀏覽器提示 */
     state.locateOrigin={n:"目前位置",lat:pos.coords.latitude,lon:pos.coords.longitude};
@@ -980,6 +981,7 @@ function locate(auto,attempt){
       return;
     }
     $("locateBtn").disabled=false;
+    state.locateWanted=true; state.locateFailAt=Date.now();
     $("locateHelp").hidden=false;
     var f=locateFailText(err);
     $("locateState").textContent=f.state;
@@ -2045,6 +2047,9 @@ function init(){
     }; })(fchips[fi]);
   }
   $("locateBtn").onclick=function(){ locate(false); };
+  function resumeLocate(){ if(state.locateWanted&&state.method==="locate"&&Date.now()-(state.locateFailAt||0)>1500){ state.locateWanted=false; locate(false); } }
+  document.addEventListener("visibilitychange",function(){ if(!document.hidden) resumeLocate(); });
+  window.addEventListener("focus",resumeLocate);
   $("teeTimeInput").addEventListener("input",onTeeChanged);
   $("teeTimeInput").addEventListener("change",onTeeChanged);
   function setSort(v){
