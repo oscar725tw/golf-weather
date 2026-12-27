@@ -2047,6 +2047,19 @@ function init(){
     }; })(fchips[fi]);
   }
   $("locateBtn").onclick=function(){ locate(false); };
+  function checkLocatePermission(){
+    if(!navigator.permissions||!navigator.permissions.query) return;
+    try{ navigator.permissions.query({name:"geolocation"}).then(function(pm){
+      var denied=pm.state==="denied";
+      $("locateHelp").hidden=!denied;
+      $("locateBtn").disabled=denied;
+      $("locateBtn").textContent=denied?"定位未開啟（請先開啟定位）":"使用定位（點此開始）";
+      if(denied) $("locateState").textContent="定位尚未開啟，先依下方步驟開啟，開好回本頁自動接續";
+      pm.onchange=function(){ checkLocatePermission(); if(pm.state==="granted") resumeLocate(); };
+    },function(){}); }catch(e){}
+  }
+  checkLocatePermission();
+  window.addEventListener("focus",checkLocatePermission);
   function resumeLocate(){ if(state.locateWanted&&state.method==="locate"&&Date.now()-(state.locateFailAt||0)>1500){ state.locateWanted=false; locate(false); } }
   document.addEventListener("visibilitychange",function(){ if(!document.hidden) resumeLocate(); });
   window.addEventListener("focus",resumeLocate);
