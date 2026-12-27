@@ -369,6 +369,17 @@ footer a{color:var(--green)}
         </div>
         <span class="note" id="locateState" style="flex:2 1 140px;align-self:center;margin:0">尚未定位，按左邊按鈕開始</span>
       </div>
+      <div id="locateHelp" hidden style="margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)">
+        <b>手機定位還沒開？照下面開啟再重新定位</b>
+        <p class="note" style="margin:8px 0">1. Android：從螢幕上方往下滑，點亮「位置／定位」圖示；或到「設定 → 位置 → 開啟」。<br>
+        2. iPhone：「設定 → 隱私權與安全性 → 定位服務 → 開啟」，並允許瀏覽器使用定位。<br>
+        3. 若瀏覽器跳出授權詢問，請按「允許」；之前按過拒絕，要到瀏覽器網站設定把定位改為允許。<br>
+        網頁無法直接跳到手機設定頁，開好後回來按下面按鈕。</p>
+        <div class="row">
+          <button type="button" class="btn btn-primary" id="locateRetryBtn">已開啟，重新定位</button>
+          <button type="button" class="btn btn-ghost" id="locateToRegionBtn">不開定位，改選縣市</button>
+        </div>
+      </div>
     </div>
 
     <div class="method-panel" id="panelName" hidden>
@@ -952,12 +963,13 @@ function locate(auto,attempt){
       return;
     }catch(e){ /* 舊瀏覽器不支援查詢 geolocation 權限，往下直接定位 */ }
   }
-  $("locateState").textContent="定位中…";
+  $("locateState").textContent="定位中…若跳出授權詢問請按「允許」";
   $("locateBtn").disabled=true;
   $("locateBtn").classList.remove("attn"); $("methodLocate").classList.remove("attn");
   setStatus('<span class="spin"></span>定位中…（座標送出前模糊化約 1 公里）');
   navigator.geolocation.getCurrentPosition(function(pos){
     $("locateBtn").disabled=false;
+    $("locateHelp").hidden=true;
     $("locateHint").hidden=true; /* 定位成功就收起 App 內瀏覽器提示 */
     state.locateOrigin={n:"目前位置",lat:pos.coords.latitude,lon:pos.coords.longitude};
     $("locateState").textContent="已定位（"+(inTaiwan(pos.coords.latitude,pos.coords.longitude)?"台灣":"國外")+"）";
@@ -972,6 +984,7 @@ function locate(auto,attempt){
       return;
     }
     $("locateBtn").disabled=false;
+    $("locateHelp").hidden=false;
     var f=locateFailText(err);
     $("locateState").textContent=f.state;
     if(code===1) showInAppHint();
@@ -2036,6 +2049,8 @@ function init(){
     }; })(fchips[fi]);
   }
   $("locateBtn").onclick=function(){ locate(false); };
+  $("locateRetryBtn").onclick=function(){ locate(false); };
+  $("locateToRegionBtn").onclick=function(){ setMethod("region"); };
   $("teeTimeInput").addEventListener("input",onTeeChanged);
   $("teeTimeInput").addEventListener("change",onTeeChanged);
   function setSort(v){
