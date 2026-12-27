@@ -129,6 +129,10 @@ button,input,select{font:inherit;min-height:44px}
   font-weight:700;cursor:pointer;padding:12px 6px;min-height:52px}
 .method-btn[aria-pressed=true]{background:var(--green);color:#fff;border-color:var(--green)}
 @media (prefers-color-scheme:dark){.method-btn[aria-pressed=true]{color:#0d1a10}}
+#methodLocate.attn{box-shadow:0 0 0 3px var(--green2);animation:locatePulse 1.2s ease-in-out infinite}
+#locateBtn{width:100%;min-height:56px;font-size:1.15rem;font-weight:800}
+#locateBtn.attn{box-shadow:0 0 0 3px var(--green2);animation:locatePulse 1.2s ease-in-out infinite}
+@keyframes locatePulse{0%,100%{box-shadow:0 0 0 2px var(--green2)}50%{box-shadow:0 0 0 7px transparent}}
 .method-panel{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 .method-panel .note{margin:0 2px 10px}
 .origin-line{display:flex;align-items:baseline;gap:10px;margin:2px 2px 0}
@@ -338,7 +342,7 @@ footer a{color:var(--green)}
       <h2>選擇查詢方式</h2>
     </div>
     <div class="method-grid" role="group" aria-label="查詢方式">
-      <button type="button" class="method-btn" id="methodLocate" aria-pressed="true">使用定位</button>
+      <button type="button" class="method-btn attn" id="methodLocate" aria-pressed="true">使用定位（按我開始）</button>
       <button type="button" class="method-btn" id="methodRegion" aria-pressed="false">選擇縣市</button>
       <button type="button" class="method-btn" id="methodName" aria-pressed="false">直接輸入名稱</button>
       <button type="button" class="method-btn" id="methodForeign" aria-pressed="false">國外地點</button>
@@ -359,11 +363,11 @@ footer a{color:var(--green)}
     <div class="method-panel" id="panelLocate">
       <div class="row" style="align-items:center">
         <div class="btn-wrap" style="flex:1 1 140px">
-          <button class="btn btn-ghost" id="locateBtn">使用定位</button>
+          <button class="btn btn-primary attn" id="locateBtn">使用定位（按我開始）</button>
           <button type="button" class="info-btn corner" aria-label="定位說明" title="定位說明" data-info-title="使用定位"
-            data-info-body="開頁自動定位找附近球場（瀏覽器會先詢問授權）：在台灣用內建清單排名，在國外自動掃描周邊球場。座標送出前模糊化約 1 公里；定位失敗會改用選擇縣市（台北市），可再改選出發地。">!</button>
+            data-info-body="按「使用定位」才開始定位找附近球場（瀏覽器會先詢問授權），開頁不會自動定位：在台灣用內建清單排名，在國外自動掃描周邊球場。座標送出前模糊化約 1 公里；定位失敗會改用選擇縣市（台北市），可再改選出發地。">!</button>
         </div>
-        <span class="note" id="locateState" style="flex:2 1 140px;align-self:center;margin:0">尚未定位</span>
+        <span class="note" id="locateState" style="flex:2 1 140px;align-self:center;margin:0">尚未定位，按左邊按鈕開始</span>
       </div>
     </div>
 
@@ -422,14 +426,14 @@ footer a{color:var(--green)}
 
   <template id="tplMainInfo">
     <p class="note">
-      開頁預設明天 07:30＋使用定位並自動查詢（定位未授權或失敗時改用選擇縣市（台北市）；在 LINE、Facebook、Instagram 等 App 內建瀏覽器開啟時定位常被擋、也不跳授權詢問，畫面會提示改用手機瀏覽器開啟）；步驟 1 先選開球日期時間（四種查詢共用；日期點選開月曆，今天至 14 天後可選，過去與超過預報上限的日期灰階不可選），步驟 2 選擇查詢方式：使用定位（開頁預設，在台灣用內建清單、在國外自動掃描）、選擇縣市（選出發縣市，用內建清單）、直接輸入名稱（查特定球場，如大溪，支援內建 63 座模糊搜尋與自動完成，不需出發地、不做車程排名）、國外地點（輸入國外地名，掃描當地周邊 OpenStreetMap 球場）。排名結果比較車程約一小時內各球場在 18 洞（約 4.5 小時）期間的天氣，四個氣象模型並列，預設以「距離遠近」排序，可在排序列切換「適打排名」；結果先列球場名稱，點選後展開適打資訊與擊球金額。座標送出前模糊化約 1 公里；開球日期時間以球場當地時間計，評估時段為開球後 4.5 小時（18 洞）。天氣只抓開球當天資料，同日改開球時間直接用快取重算；免費氣象服務忙碌／限流時會自動重試，畫面顯示「自動重試中」時請稍候，不要連續按查詢。<br>
+      開頁預設明天 07:30，不自動定位，按「使用定位」才開始定位並查詢（定位未授權或失敗時可改用選擇縣市；在 LINE、Facebook、Instagram 等 App 內建瀏覽器開啟時定位常被擋、也不跳授權詢問，畫面會提示改用手機瀏覽器開啟）；步驟 1 先選開球日期時間（四種查詢共用；日期點選開月曆，今天至 14 天後可選，過去與超過預報上限的日期灰階不可選），步驟 2 選擇查詢方式：使用定位（按按鈕才定位，在台灣用內建清單、在國外自動掃描）、選擇縣市（選出發縣市，用內建清單）、直接輸入名稱（查特定球場，如大溪，支援內建 63 座模糊搜尋與自動完成，不需出發地、不做車程排名）、國外地點（輸入國外地名，掃描當地周邊 OpenStreetMap 球場）。排名結果比較車程約一小時內各球場在 18 洞（約 4.5 小時）期間的天氣，四個氣象模型並列，預設以「距離遠近」排序，可在排序列切換「適打排名」；結果先列球場名稱，點選後展開適打資訊與擊球金額。座標送出前模糊化約 1 公里；開球日期時間以球場當地時間計，評估時段為開球後 4.5 小時（18 洞）。天氣只抓開球當天資料，同日改開球時間直接用快取重算；免費氣象服務忙碌／限流時會自動重試，畫面顯示「自動重試中」時請稍候，不要連續按查詢。<br>
       <b>適打分數 0–100（扣分制）</b>：降雨機率與雨量扣分最重，其次風速，再來體感溫度過高／過低；任一模型出現雷暴（weather code ≥ 95）該小時分數設上限。逐小時計分，整段偏重最差的一小時；排序用「保守分數」＝分數再扣模型分歧懲罰，模型越不一致排名越保守。排名結果是從所選出發地／定位／國外地點出發、車程約一小時左右的球場（台灣內建清單或國外地點），依排序列所選「適打排名」或「距離遠近」排列；主畫面結果上方顯示開球時段與天氣資料時間；改開球日期時間後，四種查詢都會自動依新時間重查（定位/國外地點需已定位或已選地點、直接輸入名稱需已查過一座球場），換出發地、選國外地點或定位完成也會自動依步驟 1 時間查詢。<br>
       <b>適打圖示（四等）</b>：列表右邊的 Q 版圖示依保守適打分數分四等，圖示下方顯示等級與分數——80 分以上太陽笑臉「非常適合」、60–79 分綠笑臉「適合」、40–59 分雲平臉「勉強」、40 分以下雨雲哭臉「不適合」。列表球場名下方另有一行白話結論加一句原因（如「適合打・午後可能下雨」），展開後分數旁也顯示同一句。「直接輸入名稱」查到的球場也用同一圖示。直接輸入名稱不需出發地，輸入球場名稱直接查該球場（台灣內建 63 座），開球時間共用步驟 1 的時間。<br>
       <b>多模型比對</b>：歐洲 ECMWF、美國 GFS、德國 ICON、日本 JMA 四個模型同時呈現，主數字為中位數，旁邊附各模型 min–max 範圍。某模型沒有降雨機率資料時會明示「此模型無機率資料」、不補 0，改以雨量 ≥ 0.1 mm／小時投票判斷是否下雨。可信度依四個模型降雨機率的範圍分高／中／低，模型越不一致可信度越低：綠底「✓ 可信度高」、黃褐底「△ 可信度中」、紅底「! 可信度低・不確定」。<br>
       <b>車程</b>：先以直線距離粗篩 60 公里內，再用 OSRM 路線估算前 15 座，失敗時退回直線距離估算。顯示為區間並標示方法，不含即時路況；60–70 分鐘標「邊緣」不剔除。<br>
       <b>擊球金額</b>：台灣內建球場以一般來賓價計，顯示四人一組時每一個人的金額（不乘四、不顯示總額），依開球日期時間只顯示一個適用金額（國定假日通常比照假日，請再確認）。多數球場表列含果嶺、桿弟、球車、什費（18 洞四人一組每人），例外會在該球場註明（如無桿弟、球車另計、時段價差）。基本價由悅來高爾夫球場收費表與各球場官網價目逐場比對後只顯示一個金額，以公告資料最新者為主，並註明採用來源與公告日期；官網未標日期、或新價僅圖檔未取得金額時，採有日期之悅來價並在該球場註明；查不到、僅有分項價格或來源不一致的球場明示「擊球費尚未查證」，不以猜測數字充填。<b>時段價</b>以悅來收費表的高爾夫球日欄位（星期＋費用）與其他優惠備註（早球／午球價）為主，逐場比對各球場官網常態公告，最新公告為主、只顯示一個金額（2026-12-24 全面稽核 63 座），不收短期促銷與球隊／票券價；依你選的開球日期時間自動套用，符合時顯示優惠金額並標示優惠名，不符合顯示平日／假日基本價，不列出全部時段價。53 座有基本價的球場中 38 座可自動套用（含週一／週二高球日、平日早球、假日午球；黃金海岸 2026 年價至 12-31、2027-01-01 起調漲）；其餘 15 座不自動套用並逐場註明原因——悅來表載無高球日且優惠僅球隊／票券價、官網調漲基本價後時段價未查證、或適用時刻界線未明示。多個優惠同時符合時取金額較低者。<b>國外熱門地點</b>（古晉、亞庇、檳城、清邁、沖繩、大阪、德島）主要球場已逐座查官網訪客價存入工具（2026-12-24 查證），查詢時直接顯示原幣別金額，依開球日分平日／假日，並註明含球車／桿弟與否、來源與查證日期；泰國多不分平假日、依季節與時段，日本部分球場（PGM／Accordia 等）依預約日期方案定價、無固定價，官網未公開或查不到金額者明示「擊球費尚未查證」並附官網連結，不猜價。其他國外地點尚未收錄費用，一律明示尚未查證。實際收費以球場公告與訂場確認為準，會員同組、球隊價與短期促銷未列入，可由展開資訊的官網連結自行查閱。<br>
       <b>球場官網對照</b>：有查證官網的球場附連結；查證有即時影像或官網天氣頁的另外標示按鈕，開球前可對照現場實況。未查證者不硬湊連結。展開資訊另有「Google Map 導航」按鈕，點選以目前位置為起點、開車模式導航到該球場（台灣球場以名稱＋縣市查詢，國外球場以座標定位）。<br>
-      <b>隱私</b>：不需帳號、不收集使用資料。出發地座標送出前會模糊化到約 1 公里（0.01 度），並送到第三方服務 Open-Meteo（氣象與地名）、MET Norway（氣象備援）、OSRM（車程估算）、Overpass／Nominatim（OpenStreetMap 國外球場掃描與地名備援）進行計算；定位在開頁時自動啟動（瀏覽器會先詢問授權），之後只有你按下「使用定位」時才會再啟動；未授權則改用選擇縣市（台北市）。點「Google Map 導航」時只把球場名稱／座標送到 Google Maps，本頁不傳送你的定位座標，起點由 Google Maps 以你的目前位置帶入。<br>
+      <b>隱私</b>：不需帳號、不收集使用資料。出發地座標送出前會模糊化到約 1 公里（0.01 度），並送到第三方服務 Open-Meteo（氣象與地名）、MET Norway（氣象備援）、OSRM（車程估算）、Overpass／Nominatim（OpenStreetMap 國外球場掃描與地名備援）進行計算；定位只有你按下「使用定位」時才啟動（瀏覽器會先詢問授權），開頁不會自動定位；未授權可改用選擇縣市。點「Google Map 導航」時只把球場名稱／座標送到 Google Maps，本頁不傳送你的定位座標，起點由 Google Maps 以你的目前位置帶入。<br>
       <b>試用感想</b>：這是試用版，感想請直接回覆分享給你的人；本頁不自動回傳任何使用資料。
     </p>
     <footer>
@@ -950,6 +954,7 @@ function locate(auto,attempt){
   }
   $("locateState").textContent="定位中…";
   $("locateBtn").disabled=true;
+  $("locateBtn").classList.remove("attn"); $("methodLocate").classList.remove("attn");
   setStatus('<span class="spin"></span>定位中…（座標送出前模糊化約 1 公里）');
   navigator.geolocation.getCurrentPosition(function(pos){
     $("locateBtn").disabled=false;
@@ -2016,7 +2021,7 @@ function init(){
     if(m==="foreign"&&!state.foreignOrigin) $("foreignInput").focus();
   }
   Object.keys(METHODS).forEach(function(k){
-    $(METHODS[k][0]).onclick=function(){ setMethod(k); };
+    $(METHODS[k][0]).onclick=function(){ setMethod(k); if(k==="locate") locate(false); };
   });
   function regionSearch(){ searchPlace("regionInput","regionGeoResults",pickRegion); }
   function foreignSearch(){ searchPlace("foreignInput","foreignGeoResults",pickForeign); }
@@ -2043,7 +2048,7 @@ function init(){
   $("sortDrive").onclick=function(){ setSort("drive"); };
   $("queryBtn").onclick=query;
   showInAppHint(); /* LINE 等 App 內開啟時，先提示定位可能被擋 */
-  locate(true); /* 預設明天＋使用定位，開頁就能查 */
+  setStatus("先選開球時間，再按「使用定位（按我開始）」開始定位；或改選「選擇縣市」。"); /* 開頁不自動定位，等使用者按按鈕 */
 }
 document.addEventListener("DOMContentLoaded",init);
 </script>
