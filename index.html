@@ -367,14 +367,7 @@ footer a{color:var(--green)}
           <button type="button" class="info-btn corner" aria-label="定位說明" title="定位說明" data-info-title="使用定位"
             data-info-body="按「使用定位」才開始定位找附近球場（瀏覽器會先詢問授權），開頁不會自動定位：在台灣用內建清單排名，在國外自動掃描周邊球場。座標送出前模糊化約 1 公里；定位失敗會改用選擇縣市（台北市），可再改選出發地。">!</button>
         </div>
-        <span class="note" id="locateState" style="flex:2 1 140px;align-self:center;margin:0">尚未定位，按左邊按鈕開始</span>
-      </div>
-      <div id="locateHelp" hidden style="margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)">
-        <b>手機定位還沒開？照下面開啟再重新定位</b>
-        <p class="note" style="margin:8px 0">1. Android：從螢幕上方往下滑，點亮「位置／定位」圖示；或到「設定 → 位置 → 開啟」。<br>
-        2. iPhone：「設定 → 隱私權與安全性 → 定位服務 → 開啟」，並允許瀏覽器使用定位。<br>
-        3. 若瀏覽器跳出授權詢問，請按「允許」；之前按過拒絕，要到瀏覽器網站設定把定位改為允許。<br>
-        開好後回到本頁會自動接續定位，不用再按按鈕。</p>
+        <span class="note" id="locateState" style="flex:2 1 140px;align-self:center;margin:0">請先開GPS定位，再按按鈕</span>
       </div>
     </div>
 
@@ -965,8 +958,6 @@ function locate(auto,attempt){
   setStatus('<span class="spin"></span>定位中…（座標送出前模糊化約 1 公里）');
   navigator.geolocation.getCurrentPosition(function(pos){
     $("locateBtn").disabled=false;
-    state.locateWanted=false;
-    $("locateHelp").hidden=true;
     $("locateHint").hidden=true; /* 定位成功就收起 App 內瀏覽器提示 */
     state.locateOrigin={n:"目前位置",lat:pos.coords.latitude,lon:pos.coords.longitude};
     $("locateState").textContent="已定位（"+(inTaiwan(pos.coords.latitude,pos.coords.longitude)?"台灣":"國外")+"）";
@@ -981,8 +972,6 @@ function locate(auto,attempt){
       return;
     }
     $("locateBtn").disabled=false;
-    state.locateWanted=true; state.locateFailAt=Date.now();
-    $("locateHelp").hidden=false;
     var f=locateFailText(err);
     $("locateState").textContent=f.state;
     if(code===1) showInAppHint();
@@ -2047,22 +2036,6 @@ function init(){
     }; })(fchips[fi]);
   }
   $("locateBtn").onclick=function(){ locate(false); };
-  function checkLocatePermission(){
-    if(!navigator.permissions||!navigator.permissions.query) return;
-    try{ navigator.permissions.query({name:"geolocation"}).then(function(pm){
-      var denied=pm.state==="denied";
-      $("locateHelp").hidden=!denied;
-      $("locateBtn").disabled=denied;
-      $("locateBtn").textContent=denied?"定位未開啟（請先開啟定位）":"使用定位（點此開始）";
-      if(denied) $("locateState").textContent="定位尚未開啟，先依下方步驟開啟，開好回本頁自動接續";
-      pm.onchange=function(){ checkLocatePermission(); if(pm.state==="granted") resumeLocate(); };
-    },function(){}); }catch(e){}
-  }
-  checkLocatePermission();
-  window.addEventListener("focus",checkLocatePermission);
-  function resumeLocate(){ if(state.locateWanted&&state.method==="locate"&&Date.now()-(state.locateFailAt||0)>1500){ state.locateWanted=false; locate(false); } }
-  document.addEventListener("visibilitychange",function(){ if(!document.hidden) resumeLocate(); });
-  window.addEventListener("focus",resumeLocate);
   $("teeTimeInput").addEventListener("input",onTeeChanged);
   $("teeTimeInput").addEventListener("change",onTeeChanged);
   function setSort(v){
